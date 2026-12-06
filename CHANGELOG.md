@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.41] - 2026-12-06
+
+### Commits
+
+- Count anonymous page views and fix admin screen tabs ([995ad44](https://github.com/ray5273/kr-research-kit/commit/995ad444de23dacb72b3738201bb1d44705a04e4))
+
 ## [0.4.40] - 2026-11-21
 
 ### Commits
