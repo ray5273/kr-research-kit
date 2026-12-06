@@ -121,6 +121,12 @@ try {
       .replace(/--[^\n]*/g, "")
       .replace(/\n/g, " "),
   );
+  await db.exec(
+    fs
+      .readFileSync("site/analytics/migrations/0005_pageviews.sql", "utf8")
+      .replace(/--[^\n]*/g, "")
+      .replace(/\n/g, " "),
+  );
   const login = (password, origin = "https://site.test") =>
     dispatch("https://site.test/admin/login", {
       method: "POST",
@@ -315,6 +321,41 @@ try {
     body: "x".repeat(33000),
   });
   assert.equal(invalid.status, 413);
+  // Consent-free count: no identifier, external referrer domain only, bots and bad paths refused.
+  const ping = (body, headers = {}) =>
+    dispatch("https://site.test/api/analytics/hit", {
+      method: "POST",
+      headers: {
+        Origin: "https://site.test",
+        "Content-Type": "application/json",
+        "User-Agent": "Mozilla/5.0 Safari",
+        ...headers,
+      },
+      body: JSON.stringify(body),
+    });
+  assert.equal(
+    (await ping({ path, referrer: "https://search.naver.com/search?q=secret" })).status,
+    202,
+  );
+  await ping({ path, referrer: "https://search.naver.com/x" });
+  await ping({ path, referrer: "https://site.test/other/" });
+  await ping({ path, referrer: "" }, { "User-Agent": "Googlebot/2.1" });
+  assert.equal((await ping({ path: "/private/" })).status, 400);
+  assert.equal(
+    (await ping({ path }, { Origin: "https://evil.test" })).status,
+    403,
+  );
+  assert.deepEqual(
+    (
+      await db
+        .prepare("SELECT path,referrer,views FROM pageviews ORDER BY referrer")
+        .all()
+    ).results,
+    [
+      { path, referrer: "", views: 1 },
+      { path, referrer: "search.naver.com", views: 2 },
+    ],
+  );
   await aggregate(db, now + 1000);
   const first = JSON.stringify(
     (
@@ -343,6 +384,10 @@ try {
   assert.equal(overview.completed, 1);
   assert.equal(overview.clicked, 1);
   assert.equal(result.uniqueBrowsers, 1);
+  assert.equal(result.pageviews.trend.reduce((a, r) => a + r.views, 0), 3);
+  assert.deepEqual(result.pageviews.paths, [{ path, views: 3 }]);
+  assert.equal(result.pageviews.referrers[0].referrer, "search.naver.com");
+  assert.equal(result.pageviews.since, kstDay(now));
   assert.equal(
     result.rows.find(
       (r) => r.dimension === "transition" && r.key === path && r.path === next,
@@ -398,6 +443,11 @@ try {
   assert.ok(result.trend.length > 0);
   await aggregate(db, now + 366 * DAY);
   assert.equal((await db.prepare("SELECT COUNT(*) n FROM daily").first()).n, 0);
+  assert.equal(
+    (await db.prepare("SELECT COUNT(*) n FROM pageviews").first()).n,
+    0,
+    "anonymous counts kept 365 days",
+  );
   const rules = insights(
     [{ path, views: 60, completed: 40, clicked: 20 }],
     [{ path, views: 30 }],

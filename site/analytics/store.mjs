@@ -42,10 +42,22 @@ export async function aggregate(db, now = Date.now()) {
     db.prepare("DELETE FROM sessions WHERE last_seen<?").bind(now - 90 * DAY),
     db.prepare("DELETE FROM daily WHERE day<?").bind(kstDay(now - 364 * DAY)),
     db
+      .prepare("DELETE FROM pageviews WHERE day<?")
+      .bind(kstDay(now - 364 * DAY)),
+    db
       .prepare("DELETE FROM coverage WHERE completed_at<?")
       .bind(now - 365 * DAY),
   ];
   await db.batch(statements);
+}
+// Consent-free count: one row per KST day, path and referrer domain, no identifier.
+export async function countHit(db, path, referrer, now = Date.now()) {
+  await db
+    .prepare(
+      "INSERT INTO pageviews(day,path,referrer,views) VALUES(?,?,?,1) ON CONFLICT(day,path,referrer) DO UPDATE SET views=views+1",
+    )
+    .bind(kstDay(now), path, referrer)
+    .run();
 }
 // Public ranking from consented views: last 7 KST days and all retained days (≤1 year).
 // A post needs `min` views to rank, so a handful of visits never produces a leaderboard.
@@ -116,6 +128,19 @@ export async function report(db, manifest, days, path, now = Date.now()) {
     "SELECT hour FROM coverage WHERE completed_at>=? ORDER BY hour",
     dayStart(start),
   );
+  const pv = (select, group) =>
+    all(
+      db,
+      `SELECT ${select},SUM(views) views FROM pageviews WHERE day>=? AND day<=?${filter} GROUP BY ${group} ORDER BY ${group === "day" ? "day" : "views DESC"}`,
+      ...args,
+    );
+  const pageviews = {
+    trend: await pv("day", "day"),
+    paths: await pv("path", "path"),
+    referrers: await pv("referrer", "referrer"),
+    // Days before the first counted view are unknown, not zero.
+    since: (await all(db, "SELECT MIN(day) day FROM pageviews"))[0].day || null,
+  };
   return {
     days,
     start,
@@ -125,6 +150,7 @@ export async function report(db, manifest, days, path, now = Date.now()) {
     rows,
     trend,
     uniqueBrowsers,
+    pageviews,
     uniqueMode:
       days <= 90
         ? "기간 중복 제거 · 저장소 사용 브라우저"

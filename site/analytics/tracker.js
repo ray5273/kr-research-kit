@@ -1,4 +1,4 @@
-/* First-party consent analytics. No analytics identifier or event before opt-in. */
+/* First-party analytics. An anonymous page count is always sent; identifiers and reading events only after opt-in. */
 (() => {
   "use strict";
   const CONSENT = "research.stats.consent",
@@ -200,6 +200,26 @@
     browser = null;
     remove(ID);
   }
+  // Anonymous page count for every visitor: path and external referrer origin only, no identifier.
+  function hit() {
+    let referrer = "";
+    try {
+      const r = new URL(document.referrer);
+      if (r.origin !== location.origin) referrer = r.origin;
+    } catch {}
+    try {
+      fetch("/api/analytics/hit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "omit",
+        keepalive: true,
+        body: JSON.stringify({ path: location.pathname, referrer }),
+      }).catch(() => {});
+    } catch {}
+  }
+  if (document.prerendering)
+    document.addEventListener("prerenderingchange", hit, { once: true });
+  else hit();
   const panel = document.createElement("section");
   panel.className = "stats-consent";
   panel.setAttribute("aria-label", "방문 통계 설정");

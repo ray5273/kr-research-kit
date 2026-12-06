@@ -125,12 +125,22 @@ async function scenario({ saved = null, blocked = false } = {}) {
     settings,
   };
 }
+// The anonymous count is consent-free; everything else waits for opt-in.
+const events = (s) =>
+  s.requests.filter((r) => r.url !== "/api/analytics/hit");
 let s = await scenario();
-assert.equal(s.requests.length, 0);
+const hits = s.requests.filter((r) => r.url === "/api/analytics/hit");
+assert.equal(hits.length, 1);
+assert.deepEqual(JSON.parse(hits[0].init.body), {
+  path: "/us/public/",
+  referrer: "",
+});
+assert.equal(hits[0].init.credentials, "omit");
+assert.equal(events(s).length, 0);
 assert.equal(s.writes.length, 0);
 await s.click("deny");
 await s.advance(60);
-assert.equal(s.requests.length, 0);
+assert.equal(events(s).length, 0);
 assert.ok(!s.stored.has("research.stats.browser"));
 s = await scenario();
 await s.click("allow");
@@ -151,9 +161,9 @@ assert.equal(
   "active only within 30 seconds",
 );
 await s.click("deny");
-const before = s.requests.length;
+const before = events(s).length;
 await s.advance(60);
-assert.equal(s.requests.length, before);
+assert.equal(events(s).length, before);
 assert.ok(!s.stored.has("research.stats.browser"));
 s = await scenario({ blocked: true });
 await s.click("allow");
@@ -167,11 +177,11 @@ assert.equal(
 );
 s = await scenario({ saved: { value: "deny", at: Date.now() } });
 await s.advance(60);
-assert.equal(s.requests.length, 0);
+assert.equal(events(s).length, 0);
 s = await scenario({
   saved: { value: "allow", at: Date.now() - 91 * 86400000 },
 });
-assert.equal(s.requests.length, 0);
+assert.equal(events(s).length, 0);
 assert.equal(s.panel.hidden, false);
 s = await scenario();
 await s.click("allow");
@@ -209,10 +219,10 @@ s.stored.set(
   JSON.stringify({ value: "deny", at: Date.now() }),
 );
 s.handlers.storage({ key: "research.stats.consent" });
-const count = s.requests.length;
+const count = events(s).length;
 await s.advance(15);
 assert.equal(
-  s.requests.length,
+  events(s).length,
   count,
   "withdrawal in another tab stops collection",
 );

@@ -16,7 +16,7 @@ import commentsHTML from "./comments.html";
 import commentsJS from "./comments.client.js";
 import loginHTML from "./login.html";
 import { sanitizeEvent, uuid } from "./core.mjs";
-import { aggregate, report, popular } from "./store.mjs";
+import { aggregate, report, popular, countHit } from "./store.mjs";
 const paths = new Set(manifest.paths),
   articles = new Map(manifest.articles.map((a) => [a.path, a.title]));
 const headers = {
@@ -176,6 +176,41 @@ export async function collect(request, env, now = Date.now()) {
   await env.DB.batch(statements);
   return json({ accepted: true }, 202);
 }
+// Crawlers that run JavaScript would otherwise inflate the consent-free count.
+const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|scrap|externalhit|monitor/i;
+export async function hit(request, env, now = Date.now()) {
+  if (request.method !== "POST") return json({ error: "method" }, 405);
+  const url = new URL(request.url);
+  if (
+    request.headers.get("Origin") !== url.origin ||
+    request.headers.get("Sec-Fetch-Site") === "cross-site"
+  )
+    return json({ error: "origin" }, 403);
+  if (!request.headers.get("Content-Type")?.startsWith("application/json"))
+    return json({ error: "content type" }, 415);
+  if (!env.DB) return json({ error: "collection unavailable" }, 503);
+  if (Number(request.headers.get("Content-Length") || 0) > 1024)
+    return json({ error: "too large" }, 413);
+  const body = await request.text();
+  let data;
+  try {
+    if (body.length > 1024) throw Error();
+    data = JSON.parse(body);
+    if (!paths.has(data?.path)) throw Error();
+  } catch {
+    return json({ error: "invalid hit" }, 400);
+  }
+  if (BOT.test(request.headers.get("User-Agent") || ""))
+    return json({ accepted: false }, 202);
+  let referrer = "";
+  try {
+    const r = new URL(data.referrer);
+    if (["http:", "https:"].includes(r.protocol) && r.hostname !== url.hostname)
+      referrer = r.hostname.slice(0, 253);
+  } catch {}
+  await countHit(env.DB, data.path, referrer, now);
+  return json({ accepted: true }, 202);
+}
 const csp =
   "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const SITE_VERIFICATION = {
@@ -287,6 +322,7 @@ export default {
       }
       if (url.pathname === "/api/analytics/events")
         return await collect(request, env);
+      if (url.pathname === "/api/analytics/hit") return await hit(request, env);
       // Static .html assets redirect, and verifiers check these exact addresses.
       if (Object.hasOwn(SITE_VERIFICATION, url.pathname))
         return new Response(SITE_VERIFICATION[url.pathname], {

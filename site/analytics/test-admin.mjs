@@ -5,6 +5,10 @@ const code = fs.readFileSync(
   new URL("./admin.client.js", import.meta.url),
   "utf8",
 );
+// The page has a second nav (admin tabs) above the screen switcher; bind by id.
+const html = fs.readFileSync(new URL("./admin.html", import.meta.url), "utf8");
+assert.match(html, /<nav id="screens"[^>]*>\s*<button data-screen=/);
+assert.ok(!/querySelector(All)?\("nav/.test(code));
 class Element {
   constructor(dataset = {}) {
     this.dataset = dataset;
@@ -63,6 +67,21 @@ let response = {
   ],
   trend: [{ day: "2026-11-01", views: 30, uniques: 20 }],
   uniqueBrowsers: 20,
+  pageviews: {
+    trend: [
+      { day: "2026-10-30", views: 40 },
+      { day: "2026-11-01", views: 120 },
+    ],
+    paths: [
+      { path: a.path, views: 150 },
+      { path: "/", views: 10 },
+    ],
+    referrers: [
+      { referrer: "search.naver.com", views: 100 },
+      { referrer: "", views: 60 },
+    ],
+    since: "2026-10-30",
+  },
   uniqueMode: "기간 중복 제거",
   insights: [
     {
@@ -106,9 +125,15 @@ const settle = async () => {
 };
 await settle();
 assert.match($("#content").innerHTML, /일별 조회/);
+// Overview leads with consent-free counts; reading metrics are a labelled sample.
+assert.match($("#content").innerHTML, /<b>160<\/b>/);
+assert.match($("#content").innerHTML, /네이버 <small class="muted">search.naver.com/);
+assert.match($("#content").innerHTML, /<td>홈<\/td><td>10<\/td>/);
+assert.match($("#content").innerHTML, /동의 표본/);
+assert.match($("#content").innerHTML, /미집계/, "days before counting began are unknown");
 assert.match($("#status").textContent, /KST/);
 function navigate(screen) {
-  $("nav").listeners.click({
+  $("#screens").listeners.click({
     target: screens.find((b) => b.dataset.screen === screen),
   });
 }
@@ -135,6 +160,7 @@ assert.match($("#content").innerHTML, /26.7%/);
 response = {
   ...response,
   rows: [],
+  pageviews: undefined,
   trend: [],
   insights: [],
   health: { state: "empty" },
@@ -142,7 +168,7 @@ response = {
 $("#refresh").onclick();
 await settle();
 assert.match($("#status").textContent, /수집 기록 없음/);
-assert.match($("#content").innerHTML, /집계된 일별 데이터가 없습니다/);
+assert.match($("#content").innerHTML, /익명 조회수 집계가 아직 없습니다/);
 navigate("insights");
 assert.match($("#content").innerHTML, /표본 부족/);
 status = 503;
