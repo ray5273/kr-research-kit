@@ -1,0 +1,194 @@
+{
+  "slug": "storage-server",
+  "drawing": "storage-server",
+  "title": "스토리지 서버 원가와 부품 밸류체인",
+  "headline": "스토리지 서버 원가의 80%는 드라이브다",
+  "summary": "백블레이즈가 공개한 60베이 스토리지 서버 부품표와 TrendForce 자료를 대조해 부품별 원가 비중과 부품마다 납품하는 한국·해외 기업을 한 장으로 정리했다.",
+  "asOf": "2026-12-07",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "related": [
+    { "slug": "ai-server", "label": "AI 서버 (GB200 NVL72)" },
+    { "slug": "cpu-server", "label": "일반 CPU 서버" }
+  ],
+  "lead": [
+    "스토리지 서버는 드라이브를 최대한 많이 꽂는 상자다. 백블레이즈가 공개한 4U 60베이 서버(Storage Pod 6.0)에 8TB HDD 60개를 넣으면 총액이 1만6,364달러다 [1]. 이 중 드라이브 값이 약 79%이고, 메인보드·CPU·메모리를 다 합쳐도 9%가 안 된다 [1][2].",
+    "부품표가 2016년 가격이라 지금 숫자와는 다르다. 다만 그 뒤 니어라인 HDD는 2026년 생산분까지 모두 배정됐고 [4], 기업용 SSD 가격은 2026년 235% 오를 것으로 예상돼 [5] 드라이브 몫은 더 커졌을 가능성이 크다."
+  ],
+  "keyFacts": [
+    { "label": "드라이브 비중", "value": "약 79%", "note": "8TB HDD 60개, 백블레이즈 부품표로 계산 [1][2]" },
+    { "label": "드라이브 외 부품", "value": "3,495달러", "note": "섀시·백플레인·보드·전원 합계 [2]" },
+    { "label": "HDD 점유율 전망", "value": "WD 48% · 씨게이트 42%", "note": "2026년, TrendForce [3]" },
+    { "label": "기업용 SSD 가격", "value": "약 +235%", "note": "2026년 누적 예상, TrendForce [5]" }
+  ],
+  "shareBar": {
+    "title": "4U 60베이 스토리지 서버 원가 비중 (Storage Pod 6.0, 8TB HDD 60개, 2016년 가격, 합계 1만6,394달러)",
+    "source": "[1] 드라이브 단가 · [2] 부품표로 계산",
+    "segments": [
+      { "part": "hdd", "label": "HDD 60개", "share": 78.7 },
+      { "part": "controller", "label": "메인보드·CPU·SATA 카드", "share": 6.4 },
+      { "part": "chassis", "label": "섀시", "share": 6.1 },
+      { "part": "backplane", "label": "백플레인", "share": 3.3 },
+      { "part": "dram", "label": "메모리", "share": 2.2 },
+      { "part": "psu", "label": "전원", "share": 2.1 },
+      { "part": "chassis", "label": "팬·케이블·나사 등", "share": 1.2 }
+    ]
+  },
+  "parts": [
+    {
+      "id": "hdd",
+      "no": 1,
+      "name": "하드디스크 (니어라인 HDD)",
+      "where": "위에서 꽂는 드라이브 열",
+      "role": "용량당 값이 가장 싼 저장 매체다. Storage Pod 6.0은 4U 섀시 하나에 드라이브 60개를 넣는다 [1].",
+      "share": "약 79%",
+      "shareNote": "8TB 드라이브 60개 × 214.99달러 = 1만2,899달러를 부품표 합계 3,494.67달러에 더한 1만6,394달러 기준으로 계산했다 [1][2]. 백블레이즈가 밝힌 총액은 1만6,364달러다 [1]. 2016년 가격.",
+      "prices": [
+        ["씨게이트 8TB 아카이브 (ST8000AS0002)", "214.99달러 (2016) [1]"],
+        ["GB당 저장 비용", "0.034달러 (8TB 60개 구성) [1]"]
+      ],
+      "count": "60개 [1].",
+      "point": "니어라인 HDD는 공급이 빠듯하다. 씨게이트는 2026년 니어라인 생산능력이 모두 배정됐다고 밝혔다 [4]. 자기 헤드를 독립적으로 만드는 곳은 TDK 하나뿐이다 [3].",
+      "kr": [],
+      "krNote": "검토한 자료에서 HDD 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "웨스턴디지털", "country": "미국", "what": "HDD. 2026년 점유율 48% 전망 [3]" },
+        { "name": "씨게이트", "country": "미국", "what": "HDD. 2026년 점유율 42% 전망 [3]. Pod 6.0 예시에 8TB 아카이브 드라이브 사용 [1]" },
+        { "name": "도시바", "country": "일본", "what": "HDD. 2026년 점유율 10% 전망 [3]" },
+        { "name": "TDK", "country": "일본", "what": "HDD 자기 헤드의 유일한 독립 공급사 [3]" }
+      ]
+    },
+    {
+      "id": "ssd",
+      "no": 2,
+      "name": "SSD (올플래시·캐시)",
+      "where": "앞면 플래시 베이",
+      "role": "HDD보다 GB당 값은 비싸지만 훨씬 빠르다. 생성형 AI 확산으로 고용량 QLC eSSD 보급이 늘어날 것으로 본다 [6].",
+      "share": "Pod 6.0 구성에는 없음",
+      "shareNote": "Storage Pod 6.0 부품표에는 SSD가 없다 [2]. 올플래시 서버라면 이 자리를 eSSD가 채운다.",
+      "prices": [
+        ["기업용 SSD 가격", "2025년 하반기 +35%, 2026년 누적 +235% 예상 [5]"]
+      ],
+      "point": "JP모간은 2027년 eSSD가 전 세계 낸드 비트 수요의 48%로 최대 수요처가 될 것으로 본다 [6]. TrendForce는 2026년 4분기 eSSD 주문이 3분기의 높은 수준을 넘어설 수 있다고 봤다 [6].",
+      "kr": [
+        { "name": "삼성전자", "ticker": "005930", "what": "PCIe 6.0 eSSD 'PM1763' 양산(2026.7), 256TB 서버용 SSD [6]" },
+        { "name": "SK하이닉스", "ticker": "000660", "what": "QLC 122TB PS1101 E3.S, PS1110 E3.S, PEB210 E1.S [6]" }
+      ],
+      "global": [],
+      "globalNote": "검토한 자료에서 eSSD 공급사로 명시된 해외 기업은 없었다."
+    },
+    {
+      "id": "controller",
+      "no": 3,
+      "name": "컨트롤러 노드 (메인보드·CPU·SATA 카드)",
+      "where": "뒷면 가운데",
+      "role": "드라이브 60개를 묶어 네트워크로 내보내는 작은 서버다. Pod 6.0은 슈퍼마이크로 메인보드에 인텔 제온 쿼드코어 1개를 쓰고, 4포트 SATA 카드 3장으로 백플레인을 잇는다 [2].",
+      "share": "약 6.4%",
+      "shareNote": "메인보드 539.50 + CPU 343.94 + SATA 카드 171.30달러 [2].",
+      "count": "메인보드 1, CPU 1, SATA 카드 3 [2].",
+      "point": "일반 서버와 달리 연산 부품의 몫이 작다. CPU 하나가 원가의 약 2%다 [2]. 백블레이즈는 SATA 카드로 Sunrich와 Syba 제품을 권장한다 [2].",
+      "kr": [],
+      "krNote": "검토한 자료에서 스토리지 컨트롤러 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "슈퍼마이크로", "country": "미국", "what": "메인보드 X9SRH-7TF [2]" },
+        { "name": "인텔", "country": "미국", "what": "CPU 제온 E5-1620 v2 [2]" }
+      ]
+    },
+    {
+      "id": "backplane",
+      "no": 4,
+      "name": "백플레인",
+      "where": "드라이브 열 사이",
+      "role": "드라이브를 꽂는 판으로, 전원과 신호를 드라이브마다 나눠 준다. Pod 6.0은 5포트 SATA 백플레인 12장을 쓴다 [2].",
+      "share": "약 3.3%",
+      "shareNote": "단가 45.68달러, 12장 합계 548.10달러 [2].",
+      "count": "12장 [2].",
+      "point": "백블레이즈는 백플레인으로 Sunrich와 CFI 제품을 권장한다 [2].",
+      "kr": [],
+      "krNote": "검토한 자료에서 백플레인 공급사로 명시된 국내 기업은 없었다.",
+      "global": [],
+      "globalNote": "부품표는 Sunrich와 CFI를 권장 제조사로 적었다 [2]."
+    },
+    {
+      "id": "dram",
+      "no": 5,
+      "name": "메모리 (서버용 D램)",
+      "where": "컨트롤러 노드 보드",
+      "role": "운영체제와 파일 캐시를 담는다. Pod 6.0은 8GB DDR3 모듈 4개를 쓴다 [2].",
+      "share": "약 2.2%",
+      "shareNote": "4개 × 89.49달러 = 357.96달러 [2].",
+      "point": "부품표에 적힌 모듈은 하이닉스(현 SK하이닉스) 제품이다 [2]. 2016년 가격이라 지금은 훨씬 비싸다. 서버 D램 계약가는 2026년 약 270% 오를 것으로 예상됐다 [5].",
+      "kr": [
+        { "name": "SK하이닉스", "ticker": "000660", "what": "8GB DDR3 서버 모듈 HMT31GR7CFR4C-PB [2]. 2026년 3분기 D램 점유율 28.7% [7]" },
+        { "name": "삼성전자", "ticker": "005930", "what": "2026년 3분기 D램 점유율 37.8% [7]" }
+      ],
+      "global": [
+        { "name": "마이크론", "country": "미국", "what": "2026년 3분기 D램 점유율 20.6% [7]" }
+      ]
+    },
+    {
+      "id": "psu",
+      "no": 6,
+      "name": "전원 공급 장치",
+      "where": "뒷면 양쪽",
+      "role": "드라이브 60개를 동시에 돌릴 전력을 댄다. Pod 6.0은 750W PSU 2개를 쓴다 [2].",
+      "share": "약 2.1%",
+      "shareNote": "PSU 2개 239.98달러에 배선·방진 키트를 더한 346.57달러 [2].",
+      "point": "드라이브가 많아도 전원 원가는 작다. 원가를 좌우하는 것은 드라이브 단가다 [1][2].",
+      "kr": [],
+      "krNote": "검토한 자료에서 스토리지 서버 전원 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "EVGA", "country": "미국", "what": "750W PSU [2]" }
+      ]
+    },
+    {
+      "id": "chassis",
+      "no": 7,
+      "name": "섀시·팬·케이블",
+      "where": "4U 철제 케이스 전체",
+      "role": "드라이브를 위에서 꽂는 4U 철제 케이스다. 팬, 케이블, 나사까지 포함한다 [2].",
+      "share": "약 7.3% (섀시 6.1% + 기타 1.2%)",
+      "shareNote": "섀시 995달러, 팬·케이블·나사 등 192.30달러 [2].",
+      "point": "부품표에서 드라이브 다음으로 비싼 단일 부품이 섀시다 [2].",
+      "kr": [],
+      "krNote": "검토한 자료에서 스토리지 섀시 공급사로 명시된 국내 기업은 없었다.",
+      "global": [],
+      "globalNote": "부품표는 섀시를 Lor Van, 팬을 Sunon 제품으로 적었다 [2]."
+    }
+  ],
+  "costTable": {
+    "title": "드라이브를 뺀 부품표 (Storage Pod 6.0)",
+    "intro": "드라이브를 빼면 서버 한 대 부품값은 3,494.67달러다 [2].",
+    "headers": ["부품", "수량", "단가 (달러)", "합계 (달러)"],
+    "rows": [
+      ["섀시", "1", "995.00", "995.00"],
+      ["5포트 SATA 백플레인", "12", "45.68", "548.10"],
+      ["메인보드 (슈퍼마이크로 X9SRH-7TF)", "1", "539.50", "539.50"],
+      ["8GB DDR3 메모리 (하이닉스)", "4", "89.49", "357.96"],
+      ["CPU (인텔 제온 E5-1620 v2)", "1", "343.94", "343.94"],
+      ["750W PSU (EVGA)", "2", "119.99", "239.98"],
+      ["4포트 SATA 카드", "3", "57.10", "171.30"],
+      ["팬·케이블·배선·나사 등", "-", "-", "298.89"],
+      ["합계", "", "", "3,494.67"]
+    ],
+    "source": "[2] Backblaze Storage Pod 6.0 Parts List"
+  },
+  "forecast": [
+    "TrendForce는 D램과 낸드가 주요 CSP 설비투자에서 차지하는 비중이 2026년 47%, 2027년 68%로 오를 것으로 본다 [5].",
+    "씨게이트는 2026년 니어라인 HDD 생산능력이 모두 배정됐고, 2027년 상반기 주문을 곧 받는다고 밝혔다 [4]."
+  ],
+  "sources": [
+    { "no": 1, "label": "Backblaze, 「Storage Pod 6.0: Building a 60 Drive 480TB Storage Server」, 2016-04", "url": "https://www.backblaze.com/blog/open-source-data-storage-server/", "trust": "높음" },
+    { "no": 2, "label": "Backblaze, 「Storage Pod 6.0 Parts List」 (PDF, 2016)", "url": "https://f001.backblazeb2.com/file/Backblaze_Blog/Storage-Pod-6/Storage+Pod+6.0+Parts+List.pdf", "trust": "높음" },
+    { "no": 3, "label": "TrendForce News, 「Seagate, Toshiba Reportedly Vie for TDK's HDD Head Unit, a Key Independent Supply Source」, 2026-10-06", "url": "https://trendforce.com/news/2026/10/06/news-seagate-toshiba-reportedly-vie-for-tdks-hdd-head-unit-a-key-independent-supply-source/", "trust": "중간" },
+    { "no": 4, "label": "TrendForce News, 「Seagate Q3 Guidance Tops Estimates, Nearline HDD Capacity Fully Booked Through 2026」, 2026-01-28", "url": "https://www.trendforce.com/news/2026/01/28/news-seagate-q3-guidance-tops-estimates-nearline-hdd-capacity-fully-booked-through-2026/", "trust": "중간" },
+    { "no": 5, "label": "TrendForce 보도자료, 「Memory Prices Soar; DRAM and NAND Flash to Account for 68% of Major CSP CapEx in 2027」, 2026-08-25", "url": "https://www.trendforce.com/presscenter/news/20260825-13198.html", "trust": "높음" },
+    { "no": 6, "label": "머니투데이 최지은, 「AI 투자 늘자 eSSD도 '불티'…삼성·SK하이닉스 주도권 경쟁 가속」, 2026-09-22", "url": "https://www.mt.co.kr/article/2026092213161695154", "trust": "중간" },
+    { "no": 7, "label": "TrendForce 보도자료, 「Global DRAM Industry Revenue Rises 24.5% QoQ in 3Q26」, 2026-12-01", "url": "https://www.trendforce.com/presscenter/news/20261201-13333.html", "trust": "높음" }
+  ],
+  "notUsed": [
+    "Storage Pod 6.0 본문의 4TB 드라이브 기준 총액(백블레이즈 8,733.73달러, 자작 1만398.57달러)은 드라이브 포함 여부와 드라이브 수(본문 60개, 표 제목 180TB)가 분명하지 않아 쓰지 않았다. 원가 비중은 드라이브 단가가 적힌 8TB 구성으로 계산했다.",
+    "HDD 가격이 2025년 이후 두 배 넘게 올랐다는 서버 부품 판매점 자료는 출처가 판매점이라 쓰지 않았다.",
+    "컨트롤러를 이중화한 엔터프라이즈 스토리지 어레이의 부품별 원가는 공개 자료를 찾지 못했다."
+  ]
+}

@@ -679,6 +679,97 @@ assert.throws(()=>build(),/Reserved application page/);
 fs.unlinkSync(path.join(root,'site/pages/strategies.md'));
 assert.throws(()=>build({published:{articles:[{...soop,articleType:'portfolio-strategy',market:'cn'}]}}), /market must be kr or us/);
 
+// --- value chains: menu appears only when a chain exists; every part detail is in the HTML ---
+build();
+assert(!read("index.html").includes('href="/value-chain/"'));
+const chain = {
+  slug: "robot", drawing: "humanoid", title: "로봇 원가", headline: "관절이 절반", summary: "로봇 부품 원가 요약", asOf: "2026-12-01", datePublished: "2026-12-01", dateModified: "2026-12-02",
+  shareBar: { title: "비중", source: "[1]", segments: [{ part: "rotary", label: "감속기", share: 60 }, { part: "hand", label: "손", share: 40 }] },
+  parts: [
+    { id: "rotary", no: 1, name: "회전 관절", where: "어깨", role: "<b>회전</b>", share: "60%", shareNote: "추정 [1]", point: "병목", kr: [{ name: "가나", ticker: "000001", what: "감속기 [1]" }], global: [] },
+    { id: "hand", no: 2, name: "손", where: "손", role: "쥔다", share: "40%", shareNote: "추정 [1]", point: "병목", kr: [], global: [{ name: "Acme", country: "미국", what: "모터" }] },
+  ],
+  sources: [{ no: 1, label: "보고서", url: "https://example.com/r.pdf", trust: "높음" }],
+};
+write("site/value-chains/robot.json", JSON.stringify(chain));
+git("add", "-A");
+build();
+const chainHtml = read("value-chain/robot/index.html");
+assert(read("index.html").includes('<a href="/value-chain/">밸류체인</a>'));
+assert(chainHtml.includes('<a href="/value-chain/" aria-current="page">밸류체인</a>'));
+assert(chainHtml.includes('id="vc-rotary"') && chainHtml.includes('id="vc-hand"'));
+assert(chainHtml.includes('class="vc-region" data-part="hand" href="#vc-hand"'));
+assert(chainHtml.includes('href="#vc-src-1">[1]</a>') && chainHtml.includes('id="vc-src-1"'));
+assert(chainHtml.includes("&lt;b&gt;회전&lt;/b&gt;"));
+assert(read("value-chain/index.html").includes('href="/value-chain/robot/"'));
+assert(read("sitemap.xml").includes("<loc>https://research.example.com/value-chain/robot/</loc><lastmod>2026-12-02</lastmod>"));
+assert(jsonLd(chainHtml).some(item => item["@type"] === "BreadcrumbList"));
+write("site/value-chains/robot.json", JSON.stringify({ ...chain, parts: [{ ...chain.parts[0], point: "근거 [2]" }, chain.parts[1]] }));
+git("add", "-A");
+assert.throws(() => build(), /citation \[2\] has no numbered source/);
+for (const [bad, error] of [
+  [{ ...chain, drawing: "toaster" }, /unknown drawing: toaster/],
+  [{ ...chain, parts: [...chain.parts, { ...chain.parts[1], id: "gpu", no: 3 }] }, /drawing humanoid has no region for part: gpu/],
+  [{ ...chain, shareBar: { ...chain.shareBar, segments: Array.from({ length: 9 }, () => chain.shareBar.segments[0]) } }, /share bar has 9 segments/],
+]) {
+  write("site/value-chains/robot.json", JSON.stringify(bad));
+  git("add", "-A");
+  assert.throws(() => build(), error);
+}
+// A server drawing renders its own regions and badges.
+write("site/value-chains/robot.json", JSON.stringify({ ...chain, drawing: "gb200-rack", shareBar: { ...chain.shareBar, segments: [{ part: "gpu", label: "GPU", share: 100 }] }, parts: [{ ...chain.parts[0], id: "gpu" }, { ...chain.parts[1], id: "cooling" }] }));
+git("add", "-A");
+build();
+const rackHtml = read("value-chain/robot/index.html");
+assert(rackHtml.includes('<svg class="vc-drawing"') && rackHtml.includes("GB200 NVL72 랙 부품 그림"));
+assert(rackHtml.includes('class="vc-region" data-part="gpu" href="#vc-gpu"') && rackHtml.includes('class="vc-region" data-part="cooling" href="#vc-cooling"'));
+assert(rackHtml.includes('class="vc-badge" data-part="cooling"') && !rackHtml.includes('data-part="switch"'));
+// `related` links another chain; an unknown slug fails the build.
+write("site/value-chains/rack.json", JSON.stringify({ ...chain, slug: "rack", related: [{ slug: "robot", label: "로봇" }] }));
+git("add", "-A");
+build();
+assert(read("value-chain/rack/index.html").includes('<p class="vc-related">함께 보기: <a href="/value-chain/robot/">로봇</a></p>'));
+write("site/value-chains/rack.json", JSON.stringify({ ...chain, slug: "rack", related: [{ slug: "toaster", label: "토스터" }] }));
+git("add", "-A");
+assert.throws(() => build(), /related points to unknown value chain: toaster/);
+fs.rmSync(path.join(root, "site/value-chains/rack.json"));
+git("add", "-A");
+// Two figures: both drawings are in the HTML, a drill button opens the second, a
+// shapeless part lives as a chip, bars stack, and a company links to an article.
+const ev = {
+  ...chain, drawing: undefined, shareBar: undefined,
+  figures: [{ id: "car", drawing: "ev-car", label: "차량" }, { id: "cell", drawing: "ev-cell", label: "배터리 셀" }],
+  shareBars: [{ title: "차 원가", source: "[1]", segments: [{ part: "battery", label: "배터리", share: 100 }] }, { title: "셀 원가", source: "[1]", segments: [{ part: "cathode", label: "양극재", share: 60 }, { part: "lithium", label: "리튬", share: 40 }] }],
+  parts: [
+    { ...chain.parts[0], id: "battery", drill: "cell", kr: [{ name: "가나", ticker: "000001", what: "셀 [1]", link: "/kr/soop-2026-06/" }] },
+    { ...chain.parts[1], id: "cathode", no: 2 },
+    { ...chain.parts[1], id: "lithium", no: 3, figure: "cell" },
+  ],
+};
+write("site/value-chains/robot.json", JSON.stringify(ev));
+git("add", "-A");
+build();
+const evHtml = read("value-chain/robot/index.html");
+assert(evHtml.includes("전기차 부품 그림") && evHtml.includes("배터리 셀 단면 그림"));
+assert(evHtml.includes('<div class="vc-fig" data-fig="car"') && evHtml.includes('<div class="vc-fig" data-fig="cell"'));
+assert(evHtml.includes('<button type="button" role="tab" data-fig="cell">배터리 셀</button>'));
+assert(evHtml.includes('class="vc-drill" data-part="cathode" href="#vc-cathode"'));
+assert(evHtml.includes('id="vc-lithium" data-part="lithium" data-fig="cell"') && !evHtml.includes('class="vc-region" data-part="lithium"'));
+assert(evHtml.includes('<a class="vc-link" href="/kr/soop-2026-06/">사이트 리서치 →</a>'));
+assert(evHtml.includes("<figcaption>차 원가</figcaption>") && evHtml.includes("<figcaption>셀 원가</figcaption>"));
+for (const [bad, error] of [
+  [{ ...ev, figures: [...ev.figures, { id: "x", drawing: "toaster", label: "x" }] }, /unknown drawing: toaster/],
+  [{ ...ev, parts: [...ev.parts.slice(0, 2), { ...ev.parts[2], figure: "nope" }] }, /points to unknown figure: nope/],
+  [{ ...ev, parts: [...ev.parts.slice(0, 2), { ...ev.parts[2], figure: undefined }] }, /has no region for part: lithium/],
+  [{ ...ev, parts: [{ ...ev.parts[0], drill: "nope" }, ...ev.parts.slice(1)] }, /drills into unknown figure: nope/],
+  [{ ...ev, parts: [{ ...ev.parts[0], kr: [{ ...ev.parts[0].kr[0], link: "/kr/missing/" }] }, ...ev.parts.slice(1)] }, /company link points to no published article: \/kr\/missing\//],
+]) {
+  write("site/value-chains/robot.json", JSON.stringify(bad));
+  git("add", "-A");
+  assert.throws(() => build(), error);
+}
+fs.rmSync(path.join(root, "site/value-chains"), { recursive: true });
+git("add", "-A");
 fs.rmSync(root, { recursive: true, force: true });
 // Long broker commentary preserves sources/content and remains readable without JS.
 const reportCards = renderBlocks(`| 작성일 | 증권사·원문 | 당시 의견·목표가 | 핵심 의견 |
@@ -719,4 +810,5 @@ assert(qaCards.includes('class="qa-number">Q1</span>') && qaCards.includes('clas
 assert(qaCards.includes('href="https://a.example/call"'));
 assert(qaCards.includes('&lt;script&gt;') && !qaCards.includes('<script>'));
 assert(qaCards.includes('</article>\n<h3>일반 제목</h3>\n<p><strong>분석:</strong> 카드 밖의 문단.</p>'));
+
 console.log("build-site tests passed");
