@@ -684,6 +684,10 @@ build();
 assert(!read("index.html").includes('href="/value-chain/"'));
 const chain = {
   slug: "robot", drawing: "humanoid", title: "로봇 원가", headline: "관절이 절반", summary: "로봇 부품 원가 요약", asOf: "2026-12-01", datePublished: "2026-12-01", dateModified: "2026-12-02",
+  historyTables: [
+    { title: "연도별 원가 사례", intro: "공개 자료의 비용 추정이다.", headers: ["제품·분모", "비중"], rows: [["2025년 원가 모델 [1]", "관절 합계 50%"]], note: "소프트웨어 포함." },
+    { title: "부품별 연도 자료 대조", headers: ["부품", "2025", "2026"], rows: [["관절", "50% [1]", "60% [1]"]] },
+  ],
   shareBar: { title: "비중", source: "[1]", segments: [{ part: "rotary", label: "감속기", share: 60 }, { part: "hand", label: "손", share: 40 }] },
   parts: [
     { id: "rotary", no: 1, name: "회전 관절", where: "어깨", role: "<b>회전</b>", share: "60%", shareNote: "추정 [1]", point: "병목", kr: [{ name: "가나", ticker: "000001", what: "감속기 [1]" }], global: [] },
@@ -699,6 +703,20 @@ assert(read("index.html").includes('<a href="/value-chain/">밸류체인</a>'));
 assert(chainHtml.includes('<a href="/value-chain/" aria-current="page">밸류체인</a>'));
 assert(chainHtml.includes('id="vc-rotary"') && chainHtml.includes('id="vc-hand"'));
 assert(chainHtml.includes('class="vc-region" data-part="hand" href="#vc-hand"'));
+// Number badges must be independently operable, including those outside a region.
+assert(chainHtml.includes('<a class="vc-badge" data-part="hand" href="#vc-hand" aria-label="2. 손">'));
+assert(!chainHtml.includes('<g class="vc-badge"'));
+assert(chainHtml.includes('role="group" aria-labelledby="vc-drawing-title"'));
+assert(chainHtml.includes('<section class="vc-history vc-history-cases"><h2>연도별 원가 사례</h2>'));
+assert(chainHtml.includes('<section class="vc-history"><h2>부품별 연도 자료 대조</h2>'));
+assert(chainHtml.includes('2025년 원가 모델 <a class="vc-cite" href="#vc-src-1">[1]</a>'));
+assert(chainHtml.includes('50% <a class="vc-cite" href="#vc-src-1">[1]</a>'));
+const storageDrawing = require('./value-chain').DRAWINGS['storage-server'];
+const rectCount = shapes => (shapes.match(/<rect\b/g) || []).length;
+assert.equal(rectCount(storageDrawing.shapes.hdd), 60, 'Pod 6.0 has 60 HDDs');
+assert.equal(rectCount(storageDrawing.shapes.backplane), 12, 'Pod 6.0 has 12 backplanes');
+assert.equal(rectCount(storageDrawing.shapes.dram), 4, 'Pod 6.0 has 4 DIMMs');
+assert(storageDrawing.labels.includes('별도 SSD 구성 · Pod에는 없음'));
 assert(chainHtml.includes('href="#vc-src-1">[1]</a>') && chainHtml.includes('id="vc-src-1"'));
 assert(chainHtml.includes("&lt;b&gt;회전&lt;/b&gt;"));
 assert(read("value-chain/index.html").includes('href="/value-chain/robot/"'));
@@ -721,7 +739,7 @@ write("site/value-chains/robot.json", JSON.stringify({ ...chain, drawing: "gb200
 git("add", "-A");
 build();
 const rackHtml = read("value-chain/robot/index.html");
-assert(rackHtml.includes('<svg class="vc-drawing"') && rackHtml.includes("GB200 NVL72 랙 부품 그림"));
+assert(rackHtml.includes('<svg class="vc-drawing"') && rackHtml.includes("GB200 NVL72 초기 공개 구성 (2024년) 부품 그림"));
 assert(rackHtml.includes('class="vc-region" data-part="gpu" href="#vc-gpu"') && rackHtml.includes('class="vc-region" data-part="cooling" href="#vc-cooling"'));
 assert(rackHtml.includes('class="vc-badge" data-part="cooling"') && !rackHtml.includes('data-part="switch"'));
 // `related` links another chain; an unknown slug fails the build.

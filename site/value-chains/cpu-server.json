@@ -2,18 +2,18 @@
   "slug": "cpu-server",
   "drawing": "cpu-server",
   "title": "일반 CPU 서버 원가와 부품 밸류체인",
-  "headline": "범용 서버 원가의 무게중심이 CPU에서 메모리로 옮겨 갔다",
+  "headline": "범용 서버 원가에서 커지는 메모리의 몫",
   "summary": "J.P.모건 서버 BOM과 가트너·TrendForce 자료를 대조해 2소켓 일반 서버의 부품별 원가 비중과 부품마다 납품하는 한국·해외 기업을 한 장으로 정리했다.",
   "asOf": "2026-12-07",
   "datePublished": "2026-12-07",
-  "dateModified": "2026-12-07",
+  "dateModified": "2026-12-08",
   "related": [
     { "slug": "ai-server", "label": "AI 서버 (GB200 NVL72)" },
     { "slug": "storage-server", "label": "스토리지 서버" }
   ],
   "lead": [
     "AI 가속기가 없는 일반 서버는 CPU 두 개와 메모리, SSD가 원가 대부분이다. J.P.모건은 2023년에 7,580달러짜리 2소켓 서버에서 CPU를 29%, D램 모듈과 SSD를 각각 18%로 추정했다. 반도체가 원가의 65~70%를 차지한다 [1].",
-    "그 뒤 메모리 값이 뛰면서 무게중심이 옮겨 갔다. 서버 D램 계약가는 2026년 한 해 약 270%, 기업용 SSD는 235% 오를 것으로 예상됐다 [3]. 가트너는 비 AI 서버 원가에서 메모리 비중이 2025년 45%에서 2030년 3분의 2까지 오를 것으로 본다 [2]. 아래 막대는 2023년 가격 기준이라 지금은 메모리 칸이 훨씬 크다."
+    "메모리 가격 상승은 원가 구성을 바꿀 수 있다. TrendForce는 2026년 서버 D램 계약가가 약 270%, 기업용 SSD 가격이 235% 오를 것으로 예상했다 [3]. 가트너는 비 AI 서버 원가에서 메모리 비중이 2025년 45%에서 2030년 3분의 2로 오를 것으로 본다 [2]. 아래 막대는 2023년 가격 기준이며, 같은 구성의 현재 원가는 재산정하지 않았다."
   ],
   "keyFacts": [
     { "label": "메모리 비중 (2023)", "value": "36%", "note": "D램 모듈 18% + SSD 18%, J.P.모건 [1]" },
@@ -188,15 +188,68 @@
       ]
     }
   ],
+  "historyTables": [
+    {
+      "title": "일반 서버의 연도별 원가 사례",
+      "intro": "2022~2026년 자료에서 원가의 분모와 부품을 함께 확인한 사례다. 2022년과 BMC 단독 비중은 비교에 쓸 자료를 찾지 못했다.",
+      "headers": [
+        "기준 시점·제품·분모",
+        "확인한 비중·수치"
+      ],
+      "rows": [
+        [
+          "2023.04 · J.P.모건 2소켓 서버 · 서버 BOM 7,580달러 [1]",
+          "CPU 29%, D램 18%, SSD 18%, 보드·PCB 8%, NIC 2%, PSU 4%, 냉각 약 1.4%. 섀시·팬·조립 등 21%에는 냉각 일부가 겹친다."
+        ],
+        [
+          "2024.07 발표 · TEJ 듀얼 Sapphire Rapids · 표의 총액 10,474달러 [11]",
+          "CPU 17.7%, 메모리 32.4%, 저장장치 14.7%, SmartNIC 6.2%, 메인보드 3.3%, PSU 2.9%, 냉각 2.6%, 섀시 3.8%, 조립·시험 4.7%, 마크업 6.6%."
+        ],
+        [
+          "2025.07 가격 · Goldman Sachs 듀얼 Xeon · 예시 제품 총액 6,678달러 [12]",
+          "CPU 27.7%, D램 4.0%, SSD 27.0%, SmartNIC 9.7%, PSU 5.0%, 냉각 2.1%, 보드·케이블·섀시·레일 합계 11.8%, ODM 조립·시험 1.5%, 브랜드 마크업 11.2%."
+        ],
+        [
+          "2025.09 · William Blair 일반 서버 · 서버 BOM 7,714달러 [9]",
+          "CPU 20.0%, 메모리·저장장치 합계 40.8%, 네트워크 6.8%, PCB 4.5%, PSU 3.1%, 조립·시험 7.1%, 설계비 10.7%."
+        ],
+        [
+          "2026.03 · HPE 실적발표 · 일반 서버 부품 원가 [13]",
+          "D램·낸드 합계 50% 초과. 경영진은 두 품목의 개별 비중과 서버 사양은 공개하지 않았다."
+        ]
+      ],
+      "note": "2024년과 2025년 표는 원문 금액을 해당 표 총액으로 나눠 소수 첫째 자리로 반올림했다. TEJ 표의 540달러와 William Blair 표의 535달러는 공개 항목과 총액의 차이로 남겼다. 서버 구성과 원가 범위가 달라 연도별 증감률을 계산할 수 없다."
+    }
+  ],
   "costTable": {
     "title": "자료별 서버 메모리 비중",
-    "intro": "자료마다 기준 시점과 서버 종류가 다르지만, 메모리 비중은 한 방향으로 오른다.",
-    "headers": ["자료", "기준", "메모리 비중"],
+    "intro": "서버 종류·비용 범위·기준 시점이 서로 다르다. 아래 비중을 같은 서버의 시계열 변화로 읽어서는 안 된다.",
+    "headers": [
+      "자료",
+      "기준",
+      "메모리 비중"
+    ],
     "rows": [
-      ["J.P.모건 [1]", "2소켓 일반 서버, 2023년 4월", "D램 18% + SSD 18% = 36%"],
-      ["모건스탠리 [5]", "전통 서버의 역사적 평균 (2026년 9월 보고서)", "D램·낸드 약 40%"],
-      ["가트너 [2]", "비 AI 일반 서버", "2025년 45% → 2030년 3분의 2"],
-      ["구글 [6]", "AI 서버 하드웨어 BOM, 2026년 9월", "고성능 메모리 75% 이상"]
+      [
+        "J.P.모건 [1]",
+        "2소켓 일반 서버, 2023년 4월",
+        "D램 18% + SSD 18% = 36%"
+      ],
+      [
+        "모건스탠리 [5]",
+        "전통 서버의 역사적 평균 (2026년 9월 보고서)",
+        "D램·낸드 약 40%"
+      ],
+      [
+        "가트너 [2]",
+        "비 AI 일반 서버",
+        "2025년 45% → 2030년 3분의 2"
+      ],
+      [
+        "구글 [6]",
+        "AI 서버 하드웨어 BOM, 2026년 9월",
+        "고성능 메모리 75% 이상"
+      ]
     ],
     "note": "모건스탠리 수치는 TechFlow의 요약 기사로만 확인했다. 가트너 수치는 아이티데일리 보도로 확인했다."
   },
@@ -218,14 +271,84 @@
     "다만 2026년 2분기 이후 맺은 일부 장기계약에는 가격 상한이 들어 있어 추가 상승을 제한할 수 있다 [3]."
   ],
   "sources": [
-    { "no": 1, "label": "J.P. Morgan Albert Hung 외, 「AI Servers: Deconstructing the BoM and understanding potential upside for Asia Tech hardware」, 2023-04-16 (Table 1·5, Figure 6) · 공개 사본", "url": "https://www.slideshare.net/slideshow/server-industry-report/259157097", "trust": "중간" },
-    { "no": 2, "label": "아이티데일리 권영석, 「AI에 쏠린 메모리, 범용 서버값 4배↑」, 2026-10-15 (가트너 「AI 붐 속의 2027년 서버 및 스토리지 비용」 인용)", "url": "https://www.itdaily.kr/news/articleView.html?idxno=242220", "trust": "중간" },
-    { "no": 3, "label": "TrendForce 보도자료, 「Memory Prices Soar; DRAM and NAND Flash to Account for 68% of Major CSP CapEx in 2027」, 2026-08-25", "url": "https://www.trendforce.com/presscenter/news/20260825-13198.html", "trust": "높음" },
-    { "no": 4, "label": "TrendForce 보도자료, 「Global DRAM Industry Revenue Rises 24.5% QoQ in 3Q26」, 2026-12-01", "url": "https://www.trendforce.com/presscenter/news/20261201-13333.html", "trust": "높음" },
-    { "no": 5, "label": "TechFlow(KuCoin 게재), 「Morgan Stanley Report: Traditional Server Revenue Up 87%, Storage in Early Cycle」, 2026-09-22 (모건스탠리 2026-09-21 보고서 요약)", "url": "https://www.kucoin.com/news/flash/morgan-stanley-report-traditional-server-revenue-up-87-storage-in-early-cycle", "trust": "낮음" },
-    { "no": 6, "label": "TrendForce News, 「Google Says Memory Tops 75% of Server BOM」, 2026-09-02", "url": "https://www.trendforce.com/news/2026/09/02/news-google-says-memory-tops-75-of-server-bom-tpu-software-dual-strategy-targets-memory-wall", "trust": "중간" },
-    { "no": 7, "label": "머니투데이 최지은, 「AI 투자 늘자 eSSD도 '불티'…삼성·SK하이닉스 주도권 경쟁 가속」, 2026-09-22", "url": "https://www.mt.co.kr/article/2026092213161695154", "trust": "중간" },
-    { "no": 8, "label": "메리츠증권 양승수, 「MLB 업황 점검: ABF 기판과 다른 사이클을 예상하는 배경」, 2025-08-29 (그림5, p.4)", "url": "http://home.imeritz.com/include/resource/research/WorkFlow/20250829072625163K_02.pdf", "trust": "높음" }
+    {
+      "no": 1,
+      "label": "J.P. Morgan Albert Hung 외, 「AI Servers: Deconstructing the BoM and understanding potential upside for Asia Tech hardware」, 2023-04-16 (Table 1·5, Figure 6) · 공개 사본",
+      "url": "https://www.slideshare.net/slideshow/server-industry-report/259157097",
+      "trust": "중간"
+    },
+    {
+      "no": 2,
+      "label": "아이티데일리 권영석, 「AI에 쏠린 메모리, 범용 서버값 4배↑」, 2026-10-15 (가트너 「AI 붐 속의 2027년 서버 및 스토리지 비용」 인용)",
+      "url": "https://www.itdaily.kr/news/articleView.html?idxno=242220",
+      "trust": "중간"
+    },
+    {
+      "no": 3,
+      "label": "TrendForce 보도자료, 「Memory Prices Soar; DRAM and NAND Flash to Account for 68% of Major CSP CapEx in 2027」, 2026-08-25",
+      "url": "https://www.trendforce.com/presscenter/news/20260825-13198.html",
+      "trust": "높음"
+    },
+    {
+      "no": 4,
+      "label": "TrendForce 보도자료, 「Global DRAM Industry Revenue Rises 24.5% QoQ in 3Q26」, 2026-12-01",
+      "url": "https://www.trendforce.com/presscenter/news/20261201-13333.html",
+      "trust": "높음"
+    },
+    {
+      "no": 5,
+      "label": "TechFlow(KuCoin 게재), 「Morgan Stanley Report: Traditional Server Revenue Up 87%, Storage in Early Cycle」, 2026-09-22 (모건스탠리 2026-09-21 보고서 요약)",
+      "url": "https://www.kucoin.com/news/flash/morgan-stanley-report-traditional-server-revenue-up-87-storage-in-early-cycle",
+      "trust": "낮음"
+    },
+    {
+      "no": 6,
+      "label": "TrendForce News, 「Google Says Memory Tops 75% of Server BOM」, 2026-09-02",
+      "url": "https://www.trendforce.com/news/2026/09/02/news-google-says-memory-tops-75-of-server-bom-tpu-software-dual-strategy-targets-memory-wall",
+      "trust": "중간"
+    },
+    {
+      "no": 7,
+      "label": "머니투데이 최지은, 「AI 투자 늘자 eSSD도 '불티'…삼성·SK하이닉스 주도권 경쟁 가속」, 2026-09-22",
+      "url": "https://www.mt.co.kr/article/2026092213161695154",
+      "trust": "중간"
+    },
+    {
+      "no": 8,
+      "label": "메리츠증권 양승수, 「MLB 업황 점검: ABF 기판과 다른 사이클을 예상하는 배경」, 2025-08-29 (그림5, p.4)",
+      "url": "http://home.imeritz.com/include/resource/research/WorkFlow/20250829072625163K_02.pdf",
+      "trust": "높음"
+    },
+    {
+      "no": 9,
+      "label": "William Blair, 「Investing in AI」 p.27, Data as of September 2025, 원자료 William Blair·Morgan Stanley (City of Fort Pierce 공개 발표자료, 2025-11-19)",
+      "url": "https://public.destinyhosted.com/fortpdocs/2025/RB/20251119_4090/27404_William_Blair_-_City_of_Fort_Pierce_11.19.2025.pdf",
+      "trust": "중간 (공개 발표자료의 재인용, 일부 항목 미분류)"
+    },
+    {
+      "no": 10,
+      "label": "VMware by Broadcom Arvind Jagannath, 「Smarter Infrastructure Starts Here」 Expensive DRAM 절, 2025-06-19",
+      "url": "https://blogs.vmware.com/cloud-foundation/2025/06/19/smarter-infrastructure-starts-here-drive-cost-savings-and-consolidation-with-memory-tiering/",
+      "trust": "중간 (공급사 설명, 구성별 범위)"
+    },
+    {
+      "no": 11,
+      "label": "TEJ, 「AI Infrastructure — Another Growth Opportunity For Electronic Manufacturing Services Industry!」, 2024-07-18, 일반·AI 서버 부품표 (SemiAnalysis 재인용)",
+      "url": "https://www.tejwin.com/en/insight/electronic-manufacturing-service/",
+      "trust": "중간 (공개 비용표, 원자료 모형 재인용)"
+    },
+    {
+      "no": 12,
+      "label": "Goldman Sachs, 「Traditional & Accelerated Servers: an Industry Primer」, 2026-06-22, Exhibit 22 p.14 (2025-07 가격, 공개 사본)",
+      "url": "https://www.scribd.com/document/1072698677/Americas-Technology-Hardware-Traditional-Accelerated-Servers-an-Industry-Primer",
+      "trust": "중간 (증권사 예시 BOM)"
+    },
+    {
+      "no": 13,
+      "label": "Hewlett Packard Enterprise, FY2026 1분기 실적발표 녹취록, 2026-03-09, p.3",
+      "url": "https://investors.hpe.com/~/media/Files/H/HP-Enterprise-IR/documents/q1-2026/hpe-q1-26-earnings-transcript.pdf#page=3",
+      "trust": "높음 (경영진 직접 설명, 품목 합계)"
+    }
   ],
   "notUsed": [
     "SemiAnalysis 「AI Server Cost Analysis – Memory Is The Biggest Loser」(2023)의 부품별 표는 유료 영역이라 쓰지 않았다. 공개 본문은 메모리 1TB 서버에서 메모리가 약 40%, 낸드가 14.7%라고만 적었다.",

@@ -114,6 +114,7 @@ const label = (x, y, text) => `<text class="vc-label" x="${x}" y="${y}">${text}<
 const HUMANOID = {
   viewBox: "20 8 260 580",
   title: "휴머노이드 부품 그림",
+  note: "부품 위치를 보여 주는 개념도다. 관절 방식과 수량은 제품마다 다르다.",
   statics: '<rect class="vc-static" x="98" y="562" width="48" height="16" rx="7"/><rect class="vc-static" x="154" y="562" width="48" height="16" rx="7"/>',
   shapes: {
     wiring: '<rect x="138" y="96" width="24" height="20" rx="4"/>',
@@ -134,7 +135,8 @@ const HUMANOID = {
 // drawn as side bands; one compute tray enlarged underneath.
 const GB200_RACK = {
   viewBox: "20 8 260 580",
-  title: "GB200 NVL72 랙 부품 그림",
+  title: "GB200 NVL72 초기 공개 구성 (2024년) 부품 그림",
+  note: "2024년 초기 공개 구성의 개념도다. 전원 선반·DPU 수량은 제품과 시점에 따라 다르다.",
   statics: repeat(10, i => rect(62, 70 + 11 * i, 176, 10, 1, "vc-static")) + repeat(8, i => rect(62, 290 + 11 * i, 176, 10, 1, "vc-static"))
     + '<path class="vc-static vc-dash" d="M62 378L34 462M238 378L266 462"/>' + rect(30, 462, 240, 122, 4, "vc-static"),
   shapes: {
@@ -156,6 +158,7 @@ const GB200_RACK = {
 const CPU_SERVER = {
   viewBox: "20 8 260 580",
   title: "2U 2소켓 CPU 서버 부품 그림",
+  note: "일반적인 배치의 개념도다. DIMM·드라이브·팬 수량은 특정 제품 사양을 뜻하지 않는다.",
   statics: "",
   shapes: {
     chassis: rect(34, 22, 232, 8, 2) + rect(34, 30, 8, 532) + rect(258, 30, 8, 532) + rect(34, 562, 232, 8, 2),
@@ -172,24 +175,27 @@ const CPU_SERVER = {
   badges: { chassis: [38, 300], psu: [72, 50], nic: [150, 49], bmc: [68, 134], dram: [61, 196], cpu: [100, 250], board: [150, 392], cooling: [150, 453], ssd: [150, 517] },
 };
 
-// 4U top-loading storage server seen from above: controller node and PSUs at the
-// rear, drive rows split by backplanes, front flash bays at the bottom.
+// Storage Pod 6.0: 4 rows of 15 HDDs, 12 five-port backplanes, 4 DIMMs and
+// 3 chassis fans. The SSD inset is a separate configuration, outside the Pod.
 const STORAGE_SERVER = {
   viewBox: "20 8 260 580",
-  title: "4U 스토리지 서버 부품 그림",
-  statics: rect(100, 32, 100, 96, 3, "vc-static") + repeat(5, i => rect(48 + 42 * i, 134, 38, 26, 3, "vc-static")),
+  title: "Storage Pod 6.0 구성과 별도 SSD 구성의 개념도",
+  note: "위는 Pod 6.0의 부품 수량을 반영한 개념도다. 아래 SSD는 별도 구성의 예시이며 Pod 원가에 포함하지 않는다.",
+  statics: rect(100, 32, 100, 96, 3, "vc-static") + repeat(3, i => rect(65 + 60 * i, 134, 50, 26, 3, "vc-static"))
+    + rect(42, 510, 216, 66, 4, "vc-static"),
   shapes: {
-    chassis: rect(34, 22, 232, 8, 2) + rect(34, 30, 8, 532) + rect(258, 30, 8, 532) + rect(34, 562, 232, 8, 2),
+    chassis: rect(34, 22, 232, 8, 2) + rect(34, 30, 8, 444) + rect(258, 30, 8, 444) + rect(34, 474, 232, 8, 2),
     psu: [46, 206].map(x => rect(x, 36, 48, 70, 3) + `<circle class="vc-detail" cx="${x + 24}" cy="71" r="13"/>`).join(""),
-    dram: [106, 174].map(x => rect(x, 40, 20, 80, 2) + `<path class="vc-detail vc-dash" d="M${x + 6.5} 46v68M${x + 13.5} 46v68"/>`).join(""),
+    dram: [104, 118, 174, 188].map(x => rect(x, 40, 10, 80, 2)).join(""),
     controller: rect(132, 40, 36, 36, 2) + rect(140, 48, 20, 20, 1, "vc-detail"),
     nic: rect(132, 82, 36, 38, 2),
-    hdd: repeat(4, g => repeat(4, r => repeat(6, c => rect(50 + 34 * c, 170 + 70 * g + 15 * r, 30, 12, 1)))),
-    backplane: repeat(4, g => rect(46, 230 + 70 * g, 208, 6, 2)),
-    ssd: repeat(12, i => rect(48 + 17.4 * i, 456, 14, 98, 2)),
+    hdd: repeat(4, g => repeat(3, r => repeat(5, c => rect(50 + 41 * c, 170 + 70 * g + 17 * r, 36, 13, 1)))),
+    backplane: repeat(4, g => repeat(3, c => rect(46 + 70 * c, 223 + 70 * g, 66, 6, 2))),
+    ssd: repeat(3, i => rect(72 + 56 * i, 540, 44, 26, 2)),
   },
-  labels: label(150, 17, "뒷면") + label(150, 152, "팬") + label(150, 584, "앞면 (플래시 베이)"),
-  badges: { chassis: [38, 300], psu: [70, 50], controller: [150, 58], dram: [116, 80], nic: [150, 101], hdd: [150, 207], backplane: [150, 303], ssd: [150, 505] },
+  labels: label(150, 17, "뒷면") + label(150, 152, "팬 3개")
+    + label(150, 467, "HDD 60개 · 백플레인 12장") + label(150, 497, "앞면") + label(150, 528, "별도 SSD 구성 · Pod에는 없음"),
+  badges: { chassis: [38, 300], psu: [70, 50], controller: [150, 58], dram: [112, 80], nic: [150, 101], hdd: [150, 195], backplane: [150, 296], ssd: [150, 553] },
 };
 
 // Electric car seen from above, front at the top: e-axles at both ends, the
@@ -197,6 +203,7 @@ const STORAGE_SERVER = {
 const EV_CAR = {
   viewBox: "20 8 260 580",
   title: "전기차 부품 그림 (위에서 본 모습)",
+  note: "앞뒤 구동계를 갖춘 전기차의 개념도다. 팩 안의 모듈 수량은 특정 차량 사양을 뜻하지 않는다.",
   statics: rect(66, 120, 168, 6, 3, "vc-static") + rect(66, 468, 168, 6, 3, "vc-static")
     + '<path class="vc-static vc-dash" d="M104 74V200M196 74V200"/>',
   shapes: {
@@ -217,6 +224,7 @@ const EV_CAR = {
 const EV_CELL = {
   viewBox: "20 8 260 580",
   title: "배터리 셀 단면 그림",
+  note: "적층 순서를 단순화한 개념도다. 위의 금속은 화학별 원재료 예시이며 Fe는 LFP 계열에 해당한다.",
   statics: '<path class="vc-static vc-dash" d="M150 46v14"/>',
   shapes: {
     raw: [62, 106, 150, 194, 238].map(cx => `<circle cx="${cx}" cy="30" r="14"/>`).join(""),
@@ -241,9 +249,12 @@ function drawingSvg(chain, figure = figuresOf(chain)[0]) {
     const part = parts.get(id);
     return `<a class="vc-region" data-part="${id}" href="#vc-${id}" aria-label="${escapeHtml(`${part.no}. ${part.name}`)}">${shapes}</a>`;
   });
-  const badges = Object.entries(drawing.badges).filter(([id]) => parts.has(id)).map(([id, [x, y]]) => `<g class="vc-badge" data-part="${id}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 4}">${parts.get(id).no}</text></g>`);
+  const badges = Object.entries(drawing.badges).filter(([id]) => parts.has(id)).map(([id, [x, y]]) => {
+    const part = parts.get(id);
+    return `<a class="vc-badge" data-part="${id}" href="#vc-${id}" aria-label="${escapeHtml(`${part.no}. ${part.name}`)}"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 4}" aria-hidden="true">${part.no}</text></a>`;
+  });
   const titleId = figure.id === "main" ? "vc-drawing-title" : `vc-drawing-title-${figure.id}`;
-  return `<svg class="vc-drawing" viewBox="${drawing.viewBox}" role="img" aria-labelledby="${titleId}"><title id="${titleId}">${escapeHtml(drawing.title)}. 번호를 누르면 부품 설명이 열립니다.</title>${drawing.statics}${regions.join("")}${drawing.labels || ""}${badges.join("")}</svg>`;
+  return `<svg class="vc-drawing" viewBox="${drawing.viewBox}" role="group" aria-labelledby="${titleId}"><title id="${titleId}">${escapeHtml(drawing.title)}. 번호를 누르면 부품 설명이 열립니다.</title>${drawing.statics}${regions.join("")}${drawing.labels || ""}${badges.join("")}</svg>`;
 }
 
 // One figure block per drawing: tabs switch between them when JS runs; without
@@ -251,7 +262,7 @@ function drawingSvg(chain, figure = figuresOf(chain)[0]) {
 function figuresHtml(chain) {
   const figures = figuresOf(chain);
   const chips = figure => `<ul class="vc-chips" aria-label="${escapeHtml(figure.label || "부품")} 목록">${chain.parts.filter(part => partFigure(chain, part) === figure.id).map(part => `<li><a data-part="${part.id}" href="#vc-${part.id}"><b>${part.no}</b>${escapeHtml(part.name)}</a></li>`).join("")}</ul>`;
-  const caption = "<figcaption>번호나 부위를 누르면 오른쪽에 부품 설명이 열린다.</figcaption>";
+  const caption = `<figcaption>번호·부위·아래 목록을 누르면 부품 설명이 열린다.${figures.map(figure => DRAWINGS[figure.drawing].note).filter(Boolean).map(note => `<br>${escapeHtml(note)}`).join("")}</figcaption>`;
   if (figures.length === 1) return `<figure class="vc-figure">${drawingSvg(chain, figures[0])}${caption}${chips(figures[0])}</figure>`;
   const tabs = `<div class="vc-tabs" role="tablist">${figures.map(figure => `<button type="button" role="tab" data-fig="${figure.id}">${escapeHtml(figure.label)}</button>`).join("")}</div>`;
   const blocks = figures.map(figure => `<div class="vc-fig" data-fig="${figure.id}" role="tabpanel"><p class="vc-fig-label">${escapeHtml(figure.label)}</p>${drawingSvg(chain, figure)}${chips(figure)}</div>`).join("");
@@ -323,13 +334,16 @@ function show(id,{focus=false,scroll=false}={}){if(!ids.has(id))return;
 panes.forEach(p=>p.classList.toggle('on',p.dataset.part===id));
 const fig=root.querySelector('#vc-'+id).dataset.fig;root.querySelectorAll('.vc-fig').forEach(f=>f.classList.toggle('on',f.dataset.fig===fig));
 root.querySelectorAll('.vc-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fig===fig)));
-root.querySelectorAll('[data-part]').forEach(el=>{if(el.classList.contains('vc-part'))return;el.classList.toggle('is-on',el.dataset.part===id);if(el.matches('a,button'))el.toggleAttribute('aria-current',el.dataset.part===id)});
+root.querySelectorAll('[data-part]').forEach(el=>{if(el.classList.contains('vc-part'))return;const active=el.dataset.part===id;el.classList.toggle('is-on',active);if(el.matches('a,button')){if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')}});
 if(scroll&&matchMedia('(max-width:860px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
 if(focus)root.querySelector('#vc-'+id).focus({preventScroll:true});}
 root.addEventListener('click',e=>{const a=e.target.closest('a[data-part]');if(!a||!root.contains(a))return;e.preventDefault();const id=a.dataset.part;history.replaceState(null,'','#vc-'+id);show(id,{focus:true,scroll:true});});
 root.addEventListener('mouseover',e=>{const a=e.target.closest('.vc-region,.vc-seg');root.querySelectorAll('.is-hover').forEach(el=>el.classList.remove('is-hover'));if(a)root.querySelectorAll('[data-part="'+a.dataset.part+'"]').forEach(el=>el.classList.add('is-hover'));});
 root.addEventListener('mouseleave',()=>root.querySelectorAll('.is-hover').forEach(el=>el.classList.remove('is-hover')));
-const start=location.hash.replace('#vc-','');show(ids.has(start)?start:panes[0].dataset.part);
+function showHash(){const id=location.hash.replace(/^#vc-/,'');if(ids.has(id))show(id);else if(!location.hash)show(panes[0].dataset.part);}
+show(panes[0].dataset.part);showHash();
+window.addEventListener('hashchange',showHash);
+window.addEventListener('popstate',showHash);
 root.querySelectorAll('.vc-tabs button').forEach(b=>b.addEventListener('click',()=>{const p=panes.find(x=>x.dataset.fig===b.dataset.fig);if(!p)return;history.replaceState(null,'','#vc-'+p.dataset.part);show(p.dataset.part);}));
 })();</script>`;
 
@@ -353,7 +367,8 @@ const VC_STYLE = `<style>
 .vc-drawing .vc-region.is-on .vc-dash{fill:none}
 .vc-drawing .vc-label{fill:var(--muted);font:600 11px var(--sans);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
 .vc-drawing .vc-region:focus-visible>*{stroke:var(--accent);stroke-width:4}
-.vc-badge circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.vc-badge text{fill:var(--bg);font:700 12px var(--sans);text-anchor:middle;pointer-events:none}.vc-badge{pointer-events:none}
+.vc-badge circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.vc-badge text{fill:var(--bg);font:700 12px var(--sans);text-anchor:middle;pointer-events:none}.vc-badge{cursor:pointer;text-decoration:none}
+.vc-badge:focus-visible{outline:none}.vc-badge:focus-visible circle{fill:var(--accent);stroke:var(--ink);stroke-width:4}
 .vc-badge.is-on circle,.vc-badge.is-hover circle{fill:var(--accent)}
 .vc-tabs{display:none;gap:4px;margin:0 0 12px;padding:3px;background:var(--line);border-radius:999px}
 .vc.vc-js .vc-tabs{display:flex}
@@ -406,6 +421,11 @@ const VC_STYLE = `<style>
 .vc-body h3{font-size:var(--fs-md);margin:28px 0 8px}
 .vc-body p,.vc-body li{font-size:var(--fs-base);line-height:1.85}.vc-body p{margin:0 0 20px}
 .vc-body .table-scroll{margin:0 0 12px}
+.vc-history table{table-layout:fixed;min-width:600px}
+.vc-history-cases table{width:100%;min-width:0}
+.vc-history th:first-child{width:26%;overflow-wrap:anywhere}
+.vc-history-cases th:first-child{width:36%}
+.vc-history-cases td{overflow-wrap:anywhere}
 .vc-groups{margin:0;border-top:1px solid var(--line)}.vc-groups div{display:grid;grid-template-columns:160px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
 .vc-groups dt{font-weight:700;font-size:var(--fs-md)}.vc-groups dd{margin:0;font-size:var(--fs-md);line-height:1.75}
 .vc-sources{padding-left:0;list-style:none}.vc-sources li{font-size:var(--fs-sm);line-height:1.7;margin:0 0 10px}.vc-src-no{color:var(--muted);font-family:var(--mono)}
@@ -443,6 +463,7 @@ ${figuresHtml(chain)}
 <div class="vc-detail-pane" aria-live="polite">${chain.parts.map(part => partHtml(part, part.id === start, chain)).join("\n")}</div>
 </div>
 <div class="vc-body">
+${(chain.historyTables || []).map(section => `<section class="vc-history${section.headers.length === 2 ? " vc-history-cases" : ""}">${table(section)}</section>`).join("\n")}
 ${table(chain.costTable)}
 ${table(chain.priceTable)}
 ${groups}
