@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.43] - 2026-12-07
+
+### Commits
+
+- Add dated cost cases to the value-chain pages ([763ae8e](https://github.com/ray5273/kr-research-kit/commit/763ae8e7aa2709bc626a1260a4556f3353a3cf22))
+- Merge branch 'feat/value-chain-history' ([5abf401](https://github.com/ray5273/kr-research-kit/commit/5abf4016b269379c74af7ef57668e0badc285c94))
+
 ## [0.4.42] - 2026-12-07
 
 ### Commits
