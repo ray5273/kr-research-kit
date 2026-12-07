@@ -679,6 +679,36 @@ assert.throws(()=>build(),/Reserved application page/);
 fs.unlinkSync(path.join(root,'site/pages/strategies.md'));
 assert.throws(()=>build({published:{articles:[{...soop,articleType:'portfolio-strategy',market:'cn'}]}}), /market must be kr or us/);
 
+// --- value chains: menu appears only when a chain exists; every part detail is in the HTML ---
+build();
+assert(!read("index.html").includes('href="/value-chain/"'));
+const chain = {
+  slug: "robot", title: "로봇 원가", headline: "관절이 절반", summary: "로봇 부품 원가 요약", asOf: "2026-12-01", datePublished: "2026-12-01", dateModified: "2026-12-02",
+  shareBar: { title: "비중", source: "[1]", segments: [{ part: "rotary", label: "감속기", share: 60 }, { part: "hand", label: "손", share: 40 }] },
+  parts: [
+    { id: "rotary", no: 1, name: "회전 관절", where: "어깨", role: "<b>회전</b>", share: "60%", shareNote: "추정 [1]", point: "병목", kr: [{ name: "가나", ticker: "000001", what: "감속기 [1]" }], global: [] },
+    { id: "hand", no: 2, name: "손", where: "손", role: "쥔다", share: "40%", shareNote: "추정 [1]", point: "병목", kr: [], global: [{ name: "Acme", country: "미국", what: "모터" }] },
+  ],
+  sources: [{ no: 1, label: "보고서", url: "https://example.com/r.pdf", trust: "높음" }],
+};
+write("site/value-chains/robot.json", JSON.stringify(chain));
+git("add", "-A");
+build();
+const chainHtml = read("value-chain/robot/index.html");
+assert(read("index.html").includes('<a href="/value-chain/">밸류체인</a>'));
+assert(chainHtml.includes('<a href="/value-chain/" aria-current="page">밸류체인</a>'));
+assert(chainHtml.includes('id="vc-rotary"') && chainHtml.includes('id="vc-hand"'));
+assert(chainHtml.includes('class="vc-region" data-part="hand" href="#vc-hand"'));
+assert(chainHtml.includes('href="#vc-src-1">[1]</a>') && chainHtml.includes('id="vc-src-1"'));
+assert(chainHtml.includes("&lt;b&gt;회전&lt;/b&gt;"));
+assert(read("value-chain/index.html").includes('href="/value-chain/robot/"'));
+assert(read("sitemap.xml").includes("<loc>https://research.example.com/value-chain/robot/</loc><lastmod>2026-12-02</lastmod>"));
+assert(jsonLd(chainHtml).some(item => item["@type"] === "BreadcrumbList"));
+write("site/value-chains/robot.json", JSON.stringify({ ...chain, parts: [{ ...chain.parts[0], point: "근거 [2]" }, chain.parts[1]] }));
+git("add", "-A");
+assert.throws(() => build(), /citation \[2\] has no numbered source/);
+fs.rmSync(path.join(root, "site/value-chains"), { recursive: true });
+git("add", "-A");
 fs.rmSync(root, { recursive: true, force: true });
 // Long broker commentary preserves sources/content and remains readable without JS.
 const reportCards = renderBlocks(`| 작성일 | 증권사·원문 | 당시 의견·목표가 | 핵심 의견 |
@@ -719,4 +749,5 @@ assert(qaCards.includes('class="qa-number">Q1</span>') && qaCards.includes('clas
 assert(qaCards.includes('href="https://a.example/call"'));
 assert(qaCards.includes('&lt;script&gt;') && !qaCards.includes('<script>'));
 assert(qaCards.includes('</article>\n<h3>일반 제목</h3>\n<p><strong>분석:</strong> 카드 밖의 문단.</p>'));
+
 console.log("build-site tests passed");

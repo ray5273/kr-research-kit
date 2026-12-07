@@ -174,3 +174,12 @@ Use `npm run deploy:preview` for review deployments from any working branch or P
 Use `articleType: "portfolio-strategy"` for portfolio rules, systematic strategy backtests and recurring strategy reviews. Keep `market` as `kr` or `us`; never move a published slug or canonical URL to change classification. Desktop and mobile navigation place 포트폴리오 전략 immediately after 실적 리뷰. `/strategies/`, `/strategies/kr/` and `/strategies/us/` are reserved public collection paths with native 전체·한국·미국 links, counts, research-date ordering and an empty state.
 
 Strategy posts stay in home, search, tags and feeds, but are excluded from country research lists. Home's 전체 count includes strategies and excludes earnings reviews; country filter counts exclude both, and the strategy count matches its collection. List and search rows show both country and strategy type; the public search index includes `articleType`. Strategy articles activate the strategy menu and show 홈 → 포트폴리오 전략 → 국가, followed by the article in BreadcrumbList. Include all three collection URLs in sitemap, urls.json and the public analytics path manifest. Preserve original prose, dates and archive labels when reclassifying existing posts.
+
+## Value-chain pages
+
+Each `site/value-chains/<slug>.json` (git-tracked) builds `/value-chain/<slug>/`, and the first one adds `/value-chain/` plus a 밸류체인 link to the desktop nav and phone menu. `scripts/value-chain.js` renders a clickable product drawing beside per-part details (원가 비중, 단가, 대당 수량, 한국 기업 with ticker, 해외 기업 with country), then the cost-share bar, comparison tables, supplier groups and numbered sources. Every part detail is in the HTML; the inline script only switches the visible one, so links like `#vc-hand` work without JavaScript.
+
+- Cite with `[n]` in any text field; the build fails when `[n]` has no `sources[].no`. Give each source its publisher, title, date and a 신뢰도 label, and list reports that could not be read under `notUsed` instead of quoting them second-hand as if read.
+- List only companies a reviewed source names for that part. Leave `ticker` empty rather than guessing, and use `krNote` / `globalNote` when no company is named.
+- State each cost share with its basis (period, robot, source); shares from different reports are not one table.
+- The drawing's regions and badge positions live in `ROBOT_SHAPES` / `BADGES`; part ids `rotary, linear, hand, vision, ft, compute, battery, structure, wiring` map onto it. A new industry needs its own drawing.

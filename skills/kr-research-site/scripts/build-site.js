@@ -8,6 +8,7 @@
 const research = require("./research");
 const {related, neighbors} = require("./discovery");
 const {shareCard, coverCard, naverCard} = require("./share-card");
+const valueChain = require("./value-chain");
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -779,15 +780,17 @@ function navHtml(site, section) {
   const current = key => (key === section ? ' aria-current="page"' : "");
   const links = [`<a href="/earnings/"${current("earnings")}>실적 리뷰</a>`, `<a href="/strategies/"${current("strategies")}>포트폴리오 전략</a>`];
   for (const market of site.markets) links.push(`<a href="/${market}/"${current(market)}>${escapeHtml(MARKET_SHORT[market] || MARKET_LABELS[market] || market)}</a>`);
+  if (site.valueChains?.length) links.push(`<a href="/value-chain/"${current("value-chain")}>밸류체인</a>`);
   return links.join("");
 }
 
 // The phone menu: research sections as tiles, site pages as a quiet row underneath.
-const MENU_NOTES = { strategies: "한국·미국 투자 전략", earnings: "분기 실적 판단", kr: "KRX 상장사", us: "미국 상장사", sector: "산업 리포트", global: "글로벌 기업", cn: "중국 기업" };
+const MENU_NOTES = { "value-chain": "원가·부품 지도", strategies: "한국·미국 투자 전략", earnings: "분기 실적 판단", kr: "KRX 상장사", us: "미국 상장사", sector: "산업 리포트", global: "글로벌 기업", cn: "중국 기업" };
 function menuHtml(site, section) {
   const current = key => (key === section ? ' aria-current="page"' : "");
   const tile = (key, href, label) => `<a href="${href}"${current(key)}><b>${escapeHtml(label)}</b><small>${MENU_NOTES[key] || ""}</small></a>`;
   const tiles = [tile("earnings", "/earnings/", "실적 리뷰"), tile("strategies", "/strategies/", "포트폴리오 전략"), ...site.markets.map(market => tile(market, `/${market}/`, MARKET_SHORT[market] || MARKET_LABELS[market] || market))];
+  if (site.valueChains?.length) tiles.push(tile("value-chain", "/value-chain/", "밸류체인"));
   const extras = [];
   if (site.pages.some(page => page.slug === "about")) extras.push(`<a href="/about/"${current("about")}>소개</a>`);
   extras.push(`<a href="/search/"${current("search")}>검색</a>`, `<a href="/feed.xml">RSS</a>`);
@@ -1424,16 +1427,17 @@ function buildSite(options) {
   const slugs = new Set();
   const articles = published.articles.map(entry => {
     assert(!slugs.has(entry.slug), `Duplicate slug in published.json: ${entry.slug}`);
-    assert(!/^(admin|api|search|share|earnings|companies|strategies)(\/|$)/.test(entry.slug), `Reserved application slug: ${entry.slug}`);
+    assert(!/^(admin|api|search|share|earnings|companies|strategies|value-chain)(\/|$)/.test(entry.slug), `Reserved application slug: ${entry.slug}`);
     slugs.add(entry.slug);
     return loadArticle(entry, { root, safety, config });
   }).map((article, order) => Object.assign(article, { order })).sort((a, b) => b.researchDate.localeCompare(a.researchDate) || b.asOfDate.localeCompare(a.asOfDate) || a.slug.localeCompare(b.slug));
 
   const pages = loadPages(options.pagesDir, safety);
-  assert(pages.every(page => !/^(admin|api|search|share|earnings|companies|strategies)(\/|$)/.test(page.slug)), "Reserved application page slug");
+  assert(pages.every(page => !/^(admin|api|search|share|earnings|companies|strategies|value-chain)(\/|$)/.test(page.slug)), "Reserved application page slug");
   const markets = [...new Set(articles.map(article => article.market))].sort((a, b) => Object.keys(MARKET_LABELS).indexOf(a) - Object.keys(MARKET_LABELS).indexOf(b));
   const templates = Object.fromEntries(["layout", "article", "index"].map(name => [name, fs.readFileSync(path.join(TEMPLATE_DIR, `${name}.html`), "utf8")]));
-  const site = { config, templates, pages, markets, articles, buildYear: options.buildYear || new Date().getFullYear() };
+  const valueChains = valueChain.loadValueChains(options.valueChainsDir === undefined ? path.join(root, "site", "value-chains") : options.valueChainsDir, safety);
+  const site = { config, templates, pages, markets, articles, valueChains, buildYear: options.buildYear || new Date().getFullYear() };
 
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
@@ -1483,6 +1487,15 @@ function buildSite(options) {
     });
     writeFile(path.join(outDir, path_, "index.html"), html);
     record(`${config.baseUrl}${path_}`, strategies.map(a => a.dateModified).sort().at(-1) || latest, html);
+  }
+  if (valueChains.length) {
+    const pages_ = [valueChain.renderValueChainIndex(valueChains, config), ...valueChains.map(chain => valueChain.renderValueChain(chain, config))];
+    const lastmods = [valueChains.map(chain => chain.dateModified).sort().at(-1), ...valueChains.map(chain => chain.dateModified)];
+    pages_.forEach((page, index) => {
+      const html = renderLayout(site, { ...page, title: `${page.title} | ${config.siteName}`, canonical: page.url, section: "value-chain" });
+      writeFile(path.join(outDir, new URL(page.url).pathname, "index.html"), html);
+      record(page.url, lastmods[index], html);
+    });
   }
   const tags = new Map();
   for (const article of articles) for (const tag of article.tags) tags.set(tagDir(tag), [...(tags.get(tagDir(tag)) || []), article]);
