@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.45] - 2026-12-07
+
+### Commits
+
+- Analyze Anthropic model training costs and inference margins ([ce5954e](https://github.com/ray5273/kr-research-kit/commit/ce5954ef99b9594eb563fb3983e7f36f78d6c065))
+
 ## [0.4.44] - 2026-12-07
 
 ### Commits
