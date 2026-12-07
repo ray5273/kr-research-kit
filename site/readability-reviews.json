@@ -219,6 +219,12 @@
       "reviewedOn": "2026-11-19",
       "mode": "browser",
       "notes": "Editorial source audit:56 paragraphs,max142characters,no findings. Real Chrome inspected at390px and1440px in light/dark modes: title, summary, header figures and mobile financial table readable; document width fits viewport; sources resolve and citation navigation works. Screenshots stored .tmp/korea-zinc-full/publish-*.png. Original figures, source dates, stance and distinctions between commitment/final loan and application/ruling preserved."
+    },
+    "us/anthropic-revenue-costs": {
+      "hash": "d4d27b466ef03c648aef313a43e1f5f83417ba8ca378decb4951d4f4037aa49c",
+      "reviewedOn": "2026-12-08",
+      "mode": "browser",
+      "notes": "Reviewed 22 prose paragraphs (maximum 182 characters), selective bold, cost units and period labels, and source attribution against the final 424B4. In Chromium at 390 and 1440 px, inspected light and dark answer layout, eight cost rows without page overflow, 29 citations resolving to six source links, and the clipboard in plain text and HTML with answer, full table, and canonical URL. The production build and Worker checks run separately."
     }
   }
 }

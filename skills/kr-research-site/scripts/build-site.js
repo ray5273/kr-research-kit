@@ -1184,7 +1184,7 @@ function shareDigest(article, config) {
       html.push(`<p>… 원문에서 전체 표 (${table.rows.length}행)</p>`);
     }
   }
-  const more = "▶ 밸류에이션·리스크·차트·이후 업데이트는 원문에서 이어집니다.";
+  const more = "▶ 자세한 분석은 원문에서 이어집니다.";
   const notice = "※ 공개 자료 기반 개인 리서치이며 매수·매도 권유가 아닙니다.";
   text.push("", more, `원문 전체 보기: ${article.url}`, "", notice);
   html.push(`<p>${more}</p>`, `<p><strong>원문 전체 보기: <a href="${escapeHtml(article.url)}">${escapeHtml(article.url)}</a></strong></p>`, `<p>${notice}</p>`);

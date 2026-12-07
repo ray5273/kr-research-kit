@@ -1,6 +1,30 @@
 {
   "articles": [
     {
+      "memo": "analysis-example/us/Anthropic/memo.md",
+      "slug": "us/anthropic-revenue-costs",
+      "company": "앤트로픽",
+      "ticker": "ANT",
+      "market": "us",
+      "exchange": "NASDAQ",
+      "companyId": "us/ant",
+      "headline": "앤트로픽은 Claude로 어떻게 돈을 벌고 어디에 쓰나",
+      "issue": "Claude 사용량 과금과 컴퓨팅 비용",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "sectors": [
+        "AI"
+      ],
+      "coverSector": "artificial-intelligence",
+      "tags": [
+        "앤트로픽",
+        "Claude",
+        "Claude Code",
+        "컴퓨팅 비용",
+        "ANT"
+      ]
+    },
+    {
       "memo": "analysis-example/kr/고려아연/memo.md",
       "article": "analysis-example/kr/고려아연/article.md",
       "slug": "kr/korea-zinc",

@@ -2,7 +2,7 @@
 
 # Analysis Artifacts
 
-Complete index of every artifact under `analysis-example/` (466 files).
+Complete index of every artifact under `analysis-example/` (467 files).
 Regenerate with `node scripts/build-artifact-index.js` after adding an example.
 
 For the curated shortlist of audited golden examples, see [EXAMPLES.md](EXAMPLES.md).
@@ -612,7 +612,13 @@ LG전자 DART 분석
 
 - [Korean Analyst Report Watch - daily - 2026-07-05](../analysis-example/kr-reports/report-watch-daily-2026-07-05.md) — 2026-07-05 · [json](../analysis-example/kr-reports/report-watch-daily-2026-07-05.json)
 
-## US — single-stock research (28)
+## US — single-stock research (29)
+
+### Anthropic — 2026-12-08
+
+앤트로픽은 Claude로 어떻게 돈을 벌고 어디에 쓰나
+
+[memo](../analysis-example/us/Anthropic/memo.md)
 
 ### Circle-2026Q3 — 2026-11-05
 
