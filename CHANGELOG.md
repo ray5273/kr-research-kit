@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.42] - 2026-12-07
+
+### Commits
+
+- Add a value-chain menu with a clickable humanoid robot cost and supplier map ([9aa45c9](https://github.com/ray5273/kr-research-kit/commit/9aa45c9779e085ab8434b082a92b4d7976da6b6f))
+- Let each value chain pick its drawing and add three server drawings ([0902558](https://github.com/ray5273/kr-research-kit/commit/09025588f77a70fbbc9559807b00af04cf486f33))
+- Let a value chain switch between several drawings and add electric car and cell drawings ([2a30d70](https://github.com/ray5273/kr-research-kit/commit/2a30d702f1d569ede0df9b7c248677b99075cd63))
+- Add the electric vehicle value-chain page ([b3296c0](https://github.com/ray5273/kr-research-kit/commit/b3296c093a955efa129186597a50e27fc31744a4))
+- Add AI server, CPU server and storage server value-chain pages ([37aed6d](https://github.com/ray5273/kr-research-kit/commit/37aed6d9827dbcc732553d4552ac5d714bab179e))
+- Merge branch 'feat/value-chain-humanoid' ([306eb42](https://github.com/ray5273/kr-research-kit/commit/306eb42e01e119d0b3f858334e9509fadc090f15))
+
 ## [0.4.41] - 2026-12-06
 
 ### Commits
