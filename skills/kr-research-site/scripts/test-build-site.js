@@ -683,7 +683,7 @@ assert.throws(()=>build({published:{articles:[{...soop,articleType:'portfolio-st
 build();
 assert(!read("index.html").includes('href="/value-chain/"'));
 const chain = {
-  slug: "robot", title: "로봇 원가", headline: "관절이 절반", summary: "로봇 부품 원가 요약", asOf: "2026-12-01", datePublished: "2026-12-01", dateModified: "2026-12-02",
+  slug: "robot", drawing: "humanoid", title: "로봇 원가", headline: "관절이 절반", summary: "로봇 부품 원가 요약", asOf: "2026-12-01", datePublished: "2026-12-01", dateModified: "2026-12-02",
   shareBar: { title: "비중", source: "[1]", segments: [{ part: "rotary", label: "감속기", share: 60 }, { part: "hand", label: "손", share: 40 }] },
   parts: [
     { id: "rotary", no: 1, name: "회전 관절", where: "어깨", role: "<b>회전</b>", share: "60%", shareNote: "추정 [1]", point: "병목", kr: [{ name: "가나", ticker: "000001", what: "감속기 [1]" }], global: [] },
@@ -707,6 +707,23 @@ assert(jsonLd(chainHtml).some(item => item["@type"] === "BreadcrumbList"));
 write("site/value-chains/robot.json", JSON.stringify({ ...chain, parts: [{ ...chain.parts[0], point: "근거 [2]" }, chain.parts[1]] }));
 git("add", "-A");
 assert.throws(() => build(), /citation \[2\] has no numbered source/);
+for (const [bad, error] of [
+  [{ ...chain, drawing: "toaster" }, /unknown drawing: toaster/],
+  [{ ...chain, parts: [...chain.parts, { ...chain.parts[1], id: "gpu", no: 3 }] }, /drawing humanoid has no region for part: gpu/],
+  [{ ...chain, shareBar: { ...chain.shareBar, segments: Array.from({ length: 9 }, () => chain.shareBar.segments[0]) } }, /share bar has 9 segments/],
+]) {
+  write("site/value-chains/robot.json", JSON.stringify(bad));
+  git("add", "-A");
+  assert.throws(() => build(), error);
+}
+// A server drawing renders its own regions and badges.
+write("site/value-chains/robot.json", JSON.stringify({ ...chain, drawing: "gb200-rack", shareBar: { ...chain.shareBar, segments: [{ part: "gpu", label: "GPU", share: 100 }] }, parts: [{ ...chain.parts[0], id: "gpu" }, { ...chain.parts[1], id: "cooling" }] }));
+git("add", "-A");
+build();
+const rackHtml = read("value-chain/robot/index.html");
+assert(rackHtml.includes('<svg class="vc-drawing"') && rackHtml.includes("GB200 NVL72 랙 부품 그림"));
+assert(rackHtml.includes('class="vc-region" data-part="gpu" href="#vc-gpu"') && rackHtml.includes('class="vc-region" data-part="cooling" href="#vc-cooling"'));
+assert(rackHtml.includes('class="vc-badge" data-part="cooling"') && !rackHtml.includes('data-part="switch"'));
 fs.rmSync(path.join(root, "site/value-chains"), { recursive: true });
 git("add", "-A");
 fs.rmSync(root, { recursive: true, force: true });

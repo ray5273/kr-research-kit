@@ -35,7 +35,12 @@ function validateChain(chain, file) {
     if (!SLUG_RX.test(part.id || "") || ids.has(part.id)) fail(`bad or duplicate part id: ${part.id}`);
     ids.add(part.id);
   }
-  for (const segment of chain.shareBar?.segments || []) if (!ids.has(segment.part)) fail(`share bar points to unknown part: ${segment.part}`);
+  const drawing = DRAWINGS[chain.drawing];
+  if (!drawing) fail(`unknown drawing: ${chain.drawing} (use ${Object.keys(DRAWINGS).join(", ")})`);
+  for (const id of ids) if (!drawing.shapes[id]) fail(`drawing ${chain.drawing} has no region for part: ${id}`);
+  const segments = chain.shareBar?.segments || [];
+  if (segments.length > 8) fail(`share bar has ${segments.length} segments; at most 8 (colors vc-c0..vc-c7)`);
+  for (const segment of segments) if (!ids.has(segment.part)) fail(`share bar points to unknown part: ${segment.part}`);
   const sources = new Set((chain.sources || []).map(source => source.no));
   for (const n of citedNumbers({ ...chain, sources: [] })) if (!sources.has(n)) fail(`citation [${n}] has no numbered source`);
 }
@@ -52,31 +57,107 @@ function loadValueChains(dir, safety) {
   });
 }
 
-// ---------- humanoid drawing ----------
-// Front view, 300×600. Each region is tagged with the part id it opens.
-const ROBOT_SHAPES = [
-  ["wiring", '<rect x="138" y="96" width="24" height="20" rx="4"/>'],
-  ["vision", '<rect x="113" y="18" width="74" height="80" rx="32"/><rect class="vc-detail" x="126" y="46" width="48" height="18" rx="9"/>'],
-  ["compute", '<path d="M98 118h104a14 14 0 0 1 14 14v92a12 12 0 0 1-12 12H96a12 12 0 0 1-12-12v-92a14 14 0 0 1 14-14z"/><rect class="vc-detail" x="134" y="150" width="32" height="32" rx="4"/>'],
-  ["battery", '<rect x="104" y="240" width="92" height="50" rx="10"/><rect class="vc-detail" x="128" y="254" width="44" height="22" rx="3"/>'],
-  ["structure", '<rect x="58" y="150" width="30" height="86" rx="14"/><rect x="212" y="150" width="30" height="86" rx="14"/><rect x="60" y="262" width="26" height="78" rx="12"/><rect x="214" y="262" width="26" height="78" rx="12"/>'],
-  ["rotary", '<circle cx="73" cy="132" r="17"/><circle cx="227" cy="132" r="17"/><circle cx="73" cy="249" r="13"/><circle cx="227" cy="249" r="13"/><rect x="100" y="294" width="100" height="36" rx="12"/><circle cx="127" cy="342" r="12"/><circle cx="173" cy="342" r="12"/>'],
-  ["ft", '<circle cx="73" cy="347" r="8"/><circle cx="227" cy="347" r="8"/><circle cx="127" cy="556" r="8"/><circle cx="173" cy="556" r="8"/>'],
-  ["hand", '<path d="M58 356h30a4 4 0 0 1 4 4v26l-4 22h-6l-2-18-2 20h-6l-1-20-2 19h-6l-2-19-1 14h-5l-2-18v-26a4 4 0 0 1 5-4z"/><path d="M242 356h-30a4 4 0 0 0-4 4v26l4 22h6l2-18 2 20h6l1-20 2 19h6l2-19 1 14h5l2-18v-26a4 4 0 0 0-5-4z"/>'],
-  ["linear", '<rect x="110" y="356" width="34" height="88" rx="15"/><rect x="156" y="356" width="34" height="88" rx="15"/><circle cx="127" cy="456" r="13"/><circle cx="173" cy="456" r="13"/><rect x="112" y="471" width="30" height="76" rx="13"/><rect x="158" y="471" width="30" height="76" rx="13"/><path class="vc-detail vc-screw" d="M127 368v64M173 368v64M127 482v54M173 482v54"/>'],
-];
-// Where each numbered badge sits on the drawing.
-const BADGES = { vision: [150, 30], compute: [150, 166], battery: [150, 265], structure: [44, 196], rotary: [256, 132], ft: [256, 347], hand: [44, 400], linear: [206, 404], wiring: [182, 106] };
-const FEET = '<rect class="vc-static" x="98" y="562" width="48" height="16" rx="7"/><rect class="vc-static" x="154" y="562" width="48" height="16" rx="7"/>';
+// ---------- product drawings ----------
+// Each chain names one drawing. Shapes are tagged with the part id they open,
+// badges sit at [x, y], statics are unclickable outlines and labels sit on top.
+// All drawings are portrait (about 260×580) so the layout fits every industry.
 
-function robotSvg(chain) {
+const rect = (x, y, width, height, rx = 0, cls = "") => `<rect${cls ? ` class="${cls}"` : ""} x="${x}" y="${y}" width="${width}" height="${height}"${rx ? ` rx="${rx}"` : ""}/>`;
+const repeat = (count, fn) => Array.from({ length: count }, (_, i) => fn(i)).join("");
+const label = (x, y, text) => `<text class="vc-label" x="${x}" y="${y}">${text}</text>`;
+
+const HUMANOID = {
+  viewBox: "20 8 260 580",
+  title: "휴머노이드 부품 그림",
+  statics: '<rect class="vc-static" x="98" y="562" width="48" height="16" rx="7"/><rect class="vc-static" x="154" y="562" width="48" height="16" rx="7"/>',
+  shapes: {
+    wiring: '<rect x="138" y="96" width="24" height="20" rx="4"/>',
+    vision: '<rect x="113" y="18" width="74" height="80" rx="32"/><rect class="vc-detail" x="126" y="46" width="48" height="18" rx="9"/>',
+    compute: '<path d="M98 118h104a14 14 0 0 1 14 14v92a12 12 0 0 1-12 12H96a12 12 0 0 1-12-12v-92a14 14 0 0 1 14-14z"/><rect class="vc-detail" x="134" y="150" width="32" height="32" rx="4"/>',
+    battery: '<rect x="104" y="240" width="92" height="50" rx="10"/><rect class="vc-detail" x="128" y="254" width="44" height="22" rx="3"/>',
+    structure: '<rect x="58" y="150" width="30" height="86" rx="14"/><rect x="212" y="150" width="30" height="86" rx="14"/><rect x="60" y="262" width="26" height="78" rx="12"/><rect x="214" y="262" width="26" height="78" rx="12"/>',
+    rotary: '<circle cx="73" cy="132" r="17"/><circle cx="227" cy="132" r="17"/><circle cx="73" cy="249" r="13"/><circle cx="227" cy="249" r="13"/><rect x="100" y="294" width="100" height="36" rx="12"/><circle cx="127" cy="342" r="12"/><circle cx="173" cy="342" r="12"/>',
+    ft: '<circle cx="73" cy="347" r="8"/><circle cx="227" cy="347" r="8"/><circle cx="127" cy="556" r="8"/><circle cx="173" cy="556" r="8"/>',
+    hand: '<path d="M58 356h30a4 4 0 0 1 4 4v26l-4 22h-6l-2-18-2 20h-6l-1-20-2 19h-6l-2-19-1 14h-5l-2-18v-26a4 4 0 0 1 5-4z"/><path d="M242 356h-30a4 4 0 0 0-4 4v26l4 22h6l2-18 2 20h6l1-20 2 19h6l2-19 1 14h5l2-18v-26a4 4 0 0 0-5-4z"/>',
+    linear: '<rect x="110" y="356" width="34" height="88" rx="15"/><rect x="156" y="356" width="34" height="88" rx="15"/><circle cx="127" cy="456" r="13"/><circle cx="173" cy="456" r="13"/><rect x="112" y="471" width="30" height="76" rx="13"/><rect x="158" y="471" width="30" height="76" rx="13"/><path class="vc-detail vc-dash" d="M127 368v64M173 368v64M127 482v54M173 482v54"/>',
+  },
+  badges: { vision: [150, 30], compute: [150, 166], battery: [150, 265], structure: [44, 196], rotary: [256, 132], ft: [256, 347], hand: [44, 400], linear: [206, 404], wiring: [182, 106] },
+};
+
+// GB200 NVL72 front view: power shelves, 10 compute trays, 9 NVLink switch trays,
+// 8 compute trays, power shelves; coolant manifold (left) and copper spine (right)
+// drawn as side bands; one compute tray enlarged underneath.
+const GB200_RACK = {
+  viewBox: "20 8 260 580",
+  title: "GB200 NVL72 랙 부품 그림",
+  statics: repeat(10, i => rect(62, 70 + 11 * i, 176, 10, 1, "vc-static")) + repeat(8, i => rect(62, 290 + 11 * i, 176, 10, 1, "vc-static"))
+    + '<path class="vc-static vc-dash" d="M62 378L34 462M238 378L266 462"/>' + rect(30, 462, 240, 122, 4, "vc-static"),
+  shapes: {
+    rack: rect(30, 14, 240, 10, 2) + rect(30, 24, 10, 404) + rect(260, 24, 10, 404) + rect(30, 428, 240, 10, 2) + '<circle cx="48" cy="446" r="5"/><circle cx="252" cy="446" r="5"/>',
+    cooling: rect(43, 26, 15, 400, 3) + '<path class="vc-detail vc-dash" d="M48 32v388M53 32v388"/>' + rect(44, 525, 184, 8, 3) + '<circle cx="40" cy="529" r="4"/>',
+    cable: rect(242, 26, 15, 400, 3) + '<path class="vc-detail vc-dash" d="M246 32v388M250 32v388M254 32v388"/>',
+    power: repeat(3, i => rect(62, 28 + 12 * i, 176, 11, 1)) + repeat(3, i => rect(62, 384 + 12 * i, 176, 11, 1)),
+    switch: repeat(9, i => rect(62, 186 + 11 * i, 176, 10, 1)),
+    pcb: rect(38, 480, 196, 98, 3),
+    gpu: [[44, 486], [98, 486], [44, 538], [98, 538]].map(([x, y]) => rect(x, y, 48, 36, 2) + rect(x + 12, y + 9, 24, 18, 2, "vc-detail")).join(""),
+    cpu: [486, 538].map(y => rect(152, y, 40, 36, 2) + rect(162, y + 9, 20, 18, 2, "vc-detail")).join(""),
+    network: repeat(4, i => rect(240, 486 + 23 * i, 24, 19, 2)),
+  },
+  labels: label(150, 128, "컴퓨트 트레이 10개") + label(150, 336, "컴퓨트 트레이 8개") + label(150, 474, "컴퓨트 트레이 1개 확대"),
+  badges: { power: [150, 46], switch: [150, 235], cooling: [50, 230], cable: [250, 230], rack: [150, 433], gpu: [68, 504], cpu: [172, 504], pcb: [213, 556], network: [252, 476] },
+};
+
+// 2U two-socket server seen from above, rear at the top and front bays at the bottom.
+const CPU_SERVER = {
+  viewBox: "20 8 260 580",
+  title: "2U 2소켓 CPU 서버 부품 그림",
+  statics: "",
+  shapes: {
+    chassis: rect(34, 22, 232, 8, 2) + rect(34, 30, 8, 532) + rect(258, 30, 8, 532) + rect(34, 562, 232, 8, 2),
+    psu: [46, 202].map(x => rect(x, 36, 52, 70, 3) + `<circle class="vc-detail" cx="${x + 26}" cy="71" r="14"/>`).join(""),
+    nic: rect(106, 36, 88, 26, 2) + rect(106, 68, 88, 32, 2) + rect(116, 76, 24, 16, 2, "vc-detail"),
+    board: rect(46, 112, 208, 316, 3),
+    bmc: rect(56, 122, 24, 24, 2) + rect(62, 128, 12, 12, 1, "vc-detail"),
+    dram: [50, 128, 152, 230].map(x => rect(x, 160, 22, 180, 2) + `<path class="vc-detail vc-dash" d="M${x + 5.5} 166v168M${x + 11} 166v168M${x + 16.5} 166v168"/>`).join(""),
+    cpu: [76, 178].map(x => rect(x, 220, 48, 60, 3) + rect(x + 10, 234, 28, 32, 2, "vc-detail")).join(""),
+    cooling: repeat(5, i => rect(48 + 42 * i, 436, 38, 34, 3) + `<circle class="vc-detail" cx="${67 + 42 * i}" cy="453" r="13"/>`),
+    ssd: repeat(12, i => rect(48 + 17.4 * i, 478, 14, 78, 2)),
+  },
+  labels: label(150, 17, "뒷면") + label(150, 584, "앞면 (드라이브 베이)"),
+  badges: { chassis: [38, 300], psu: [72, 50], nic: [150, 49], bmc: [68, 134], dram: [61, 196], cpu: [100, 250], board: [150, 392], cooling: [150, 453], ssd: [150, 517] },
+};
+
+// 4U top-loading storage server seen from above: controller node and PSUs at the
+// rear, drive rows split by backplanes, front flash bays at the bottom.
+const STORAGE_SERVER = {
+  viewBox: "20 8 260 580",
+  title: "4U 스토리지 서버 부품 그림",
+  statics: rect(100, 32, 100, 96, 3, "vc-static") + repeat(5, i => rect(48 + 42 * i, 134, 38, 26, 3, "vc-static")),
+  shapes: {
+    chassis: rect(34, 22, 232, 8, 2) + rect(34, 30, 8, 532) + rect(258, 30, 8, 532) + rect(34, 562, 232, 8, 2),
+    psu: [46, 206].map(x => rect(x, 36, 48, 70, 3) + `<circle class="vc-detail" cx="${x + 24}" cy="71" r="13"/>`).join(""),
+    dram: [106, 174].map(x => rect(x, 40, 20, 80, 2) + `<path class="vc-detail vc-dash" d="M${x + 6.5} 46v68M${x + 13.5} 46v68"/>`).join(""),
+    controller: rect(132, 40, 36, 36, 2) + rect(140, 48, 20, 20, 1, "vc-detail"),
+    nic: rect(132, 82, 36, 38, 2),
+    hdd: repeat(4, g => repeat(4, r => repeat(6, c => rect(50 + 34 * c, 170 + 70 * g + 15 * r, 30, 12, 1)))),
+    backplane: repeat(4, g => rect(46, 230 + 70 * g, 208, 6, 2)),
+    ssd: repeat(12, i => rect(48 + 17.4 * i, 456, 14, 98, 2)),
+  },
+  labels: label(150, 17, "뒷면") + label(150, 152, "팬") + label(150, 584, "앞면 (플래시 베이)"),
+  badges: { chassis: [38, 300], psu: [70, 50], controller: [150, 58], dram: [116, 80], nic: [150, 101], hdd: [150, 207], backplane: [150, 303], ssd: [150, 505] },
+};
+
+const DRAWINGS = { humanoid: HUMANOID, "gb200-rack": GB200_RACK, "cpu-server": CPU_SERVER, "storage-server": STORAGE_SERVER };
+
+function drawingSvg(chain) {
+  const drawing = DRAWINGS[chain.drawing];
   const parts = new Map(chain.parts.map(part => [part.id, part]));
-  const regions = ROBOT_SHAPES.filter(([id]) => parts.has(id)).map(([id, shapes]) => {
+  const regions = Object.entries(drawing.shapes).filter(([id]) => parts.has(id)).map(([id, shapes]) => {
     const part = parts.get(id);
     return `<a class="vc-region" data-part="${id}" href="#vc-${id}" aria-label="${escapeHtml(`${part.no}. ${part.name}`)}">${shapes}</a>`;
   });
-  const badges = Object.entries(BADGES).filter(([id]) => parts.has(id)).map(([id, [x, y]]) => `<g class="vc-badge" data-part="${id}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 4}">${parts.get(id).no}</text></g>`);
-  return `<svg class="vc-robot" viewBox="20 8 260 580" role="img" aria-labelledby="vc-robot-title"><title id="vc-robot-title">휴머노이드 부품 그림. 번호를 누르면 부품 설명이 열립니다.</title>${FEET}${regions.join("")}${badges.join("")}</svg>`;
+  const badges = Object.entries(drawing.badges).filter(([id]) => parts.has(id)).map(([id, [x, y]]) => `<g class="vc-badge" data-part="${id}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 4}">${parts.get(id).no}</text></g>`);
+  return `<svg class="vc-drawing" viewBox="${drawing.viewBox}" role="img" aria-labelledby="vc-drawing-title"><title id="vc-drawing-title">${escapeHtml(drawing.title)}. 번호를 누르면 부품 설명이 열립니다.</title>${drawing.statics}${regions.join("")}${drawing.labels || ""}${badges.join("")}</svg>`;
 }
 
 // ---------- detail panel ----------
@@ -153,14 +234,15 @@ const VC_STYLE = `<style>
 .vc-explore{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:32px;margin:32px 0 16px;align-items:start}
 .vc-figure{position:sticky;top:88px;margin:0;background:var(--surface);border-radius:8px;padding:16px}
 .vc-figure figcaption{font-size:var(--fs-sm);color:var(--muted);margin-top:8px;text-align:center}
-.vc-robot{display:block;width:100%;max-height:68vh}
-.vc-robot .vc-region>*,.vc-robot .vc-static{fill:var(--bg);stroke:var(--ink-2);stroke-width:2;transition:fill .15s,stroke .15s}
-.vc-robot .vc-region .vc-detail{fill:var(--surface);stroke-width:1.5}.vc-robot .vc-region .vc-screw{fill:none;stroke-dasharray:3 3}
-.vc-robot .vc-region{cursor:pointer;outline:none}
-.vc-robot .vc-region.is-hover>*{fill:var(--accent-soft);stroke:var(--accent)}
-.vc-robot .vc-region.is-on>*{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
-.vc-robot .vc-region.is-on .vc-screw{fill:none}
-.vc-robot .vc-region:focus-visible>*{stroke:var(--accent);stroke-width:4}
+.vc-drawing{display:block;width:100%;max-height:68vh}
+.vc-drawing .vc-region>*,.vc-drawing .vc-static{fill:var(--bg);stroke:var(--ink-2);stroke-width:2;transition:fill .15s,stroke .15s}
+.vc-drawing .vc-region .vc-detail{fill:var(--surface);stroke-width:1.5}.vc-drawing .vc-region .vc-dash,.vc-drawing .vc-static.vc-dash{fill:none;stroke-dasharray:3 3}
+.vc-drawing .vc-region{cursor:pointer;outline:none}
+.vc-drawing .vc-region.is-hover>*{fill:var(--accent-soft);stroke:var(--accent)}
+.vc-drawing .vc-region.is-on>*{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
+.vc-drawing .vc-region.is-on .vc-dash{fill:none}
+.vc-drawing .vc-label{fill:var(--muted);font:600 11px var(--sans);text-anchor:middle;pointer-events:none}
+.vc-drawing .vc-region:focus-visible>*{stroke:var(--accent);stroke-width:4}
 .vc-badge circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.vc-badge text{fill:var(--bg);font:700 12px var(--sans);text-anchor:middle;pointer-events:none}.vc-badge{pointer-events:none}
 .vc-badge.is-on circle,.vc-badge.is-hover circle{fill:var(--accent)}
 .vc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
@@ -213,13 +295,13 @@ const VC_STYLE = `<style>
 .vc-card:hover{border-color:var(--accent)}.vc-card b{display:block;font-size:var(--fs-lg);letter-spacing:-.02em;margin-bottom:6px}.vc-card p{margin:0 0 8px;color:var(--ink-2)}.vc-card small{color:var(--muted)}
 @media(max-width:860px){
 .vc-explore{grid-template-columns:1fr;gap:16px}
-.vc-figure{position:static;padding:12px}.vc-robot{max-height:none;width:auto;height:min(440px,62vh);margin:0 auto}
+.vc-figure{position:static;padding:12px}.vc-drawing{max-height:none;width:auto;height:min(440px,62vh);margin:0 auto}
 .vc-facts{grid-template-columns:1fr 1fr}.vc-legend{grid-template-columns:1fr 1fr}
 .vc-detail-pane{min-height:0}
 .vc-groups div{grid-template-columns:1fr;gap:4px}
 }
 @media(max-width:600px){.vc-head h1{font-size:28px}.vc-prices div{grid-template-columns:1fr;gap:2px}.vc-bar-track{height:36px}.vc-seg{font-size:var(--fs-xs)}}
-@media (prefers-reduced-motion:reduce){.vc-robot .vc-region>*,.vc-seg{transition:none}}
+@media (prefers-reduced-motion:reduce){.vc-drawing .vc-region>*,.vc-seg{transition:none}}
 </style>`;
 
 function renderValueChain(chain, { baseUrl }) {
@@ -237,7 +319,7 @@ function renderValueChain(chain, { baseUrl }) {
 ${facts ? `<dl class="vc-facts">${facts}</dl>` : ""}</header>
 ${shareBarHtml(chain)}
 <div class="vc-explore">
-<figure class="vc-figure">${robotSvg(chain)}<figcaption>번호나 부위를 누르면 오른쪽에 부품 설명이 열린다.</figcaption><ul class="vc-chips" aria-label="부품 목록">${chips}</ul></figure>
+<figure class="vc-figure">${drawingSvg(chain)}<figcaption>번호나 부위를 누르면 오른쪽에 부품 설명이 열린다.</figcaption><ul class="vc-chips" aria-label="부품 목록">${chips}</ul></figure>
 <div class="vc-detail-pane" aria-live="polite">${chain.parts.map(part => partHtml(part, part.id === start)).join("\n")}</div>
 </div>
 <div class="vc-body">
@@ -246,7 +328,7 @@ ${table(chain.priceTable)}
 ${groups}
 ${forecast}
 ${sourcesHtml(chain)}
-<p class="vc-disclaimer">이 페이지는 공개 자료를 대조해 정리한 개인 리서치이며 특정 종목의 매수·매도를 권유하지 않는다. 원가 비중은 자료마다 기준 시점과 대상 로봇이 다른 추정치다. 기업 목록은 검토한 자료에 이름이 나온 곳만 담았고, 빠진 기업이 해당 부품을 만들지 않는다는 뜻은 아니다.</p>
+<p class="vc-disclaimer">이 페이지는 공개 자료를 대조해 정리한 개인 리서치이며 특정 종목의 매수·매도를 권유하지 않는다. 원가 비중은 자료마다 기준 시점과 대상 제품이 다른 추정치다. 기업 목록은 검토한 자료에 이름이 나온 곳만 담았고, 빠진 기업이 해당 부품을 만들지 않는다는 뜻은 아니다.</p>
 </div>
 </div>`;
   return {
@@ -277,4 +359,4 @@ function renderValueChainIndex(chains, { baseUrl }) {
   };
 }
 
-module.exports = { loadValueChains, renderValueChain, renderValueChainIndex, validateChain };
+module.exports = { DRAWINGS, loadValueChains, renderValueChain, renderValueChainIndex, validateChain };
