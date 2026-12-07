@@ -724,6 +724,40 @@ const rackHtml = read("value-chain/robot/index.html");
 assert(rackHtml.includes('<svg class="vc-drawing"') && rackHtml.includes("GB200 NVL72 랙 부품 그림"));
 assert(rackHtml.includes('class="vc-region" data-part="gpu" href="#vc-gpu"') && rackHtml.includes('class="vc-region" data-part="cooling" href="#vc-cooling"'));
 assert(rackHtml.includes('class="vc-badge" data-part="cooling"') && !rackHtml.includes('data-part="switch"'));
+// Two figures: both drawings are in the HTML, a drill button opens the second, a
+// shapeless part lives as a chip, bars stack, and a company links to an article.
+const ev = {
+  ...chain, drawing: undefined, shareBar: undefined,
+  figures: [{ id: "car", drawing: "ev-car", label: "차량" }, { id: "cell", drawing: "ev-cell", label: "배터리 셀" }],
+  shareBars: [{ title: "차 원가", source: "[1]", segments: [{ part: "battery", label: "배터리", share: 100 }] }, { title: "셀 원가", source: "[1]", segments: [{ part: "cathode", label: "양극재", share: 60 }, { part: "lithium", label: "리튬", share: 40 }] }],
+  parts: [
+    { ...chain.parts[0], id: "battery", drill: "cell", kr: [{ name: "가나", ticker: "000001", what: "셀 [1]", link: "/kr/soop-2026-06/" }] },
+    { ...chain.parts[1], id: "cathode", no: 2 },
+    { ...chain.parts[1], id: "lithium", no: 3, figure: "cell" },
+  ],
+};
+write("site/value-chains/robot.json", JSON.stringify(ev));
+git("add", "-A");
+build();
+const evHtml = read("value-chain/robot/index.html");
+assert(evHtml.includes("전기차 부품 그림") && evHtml.includes("배터리 셀 단면 그림"));
+assert(evHtml.includes('<div class="vc-fig" data-fig="car"') && evHtml.includes('<div class="vc-fig" data-fig="cell"'));
+assert(evHtml.includes('<button type="button" role="tab" data-fig="cell">배터리 셀</button>'));
+assert(evHtml.includes('class="vc-drill" data-part="cathode" href="#vc-cathode"'));
+assert(evHtml.includes('id="vc-lithium" data-part="lithium" data-fig="cell"') && !evHtml.includes('class="vc-region" data-part="lithium"'));
+assert(evHtml.includes('<a class="vc-link" href="/kr/soop-2026-06/">사이트 리서치 →</a>'));
+assert(evHtml.includes("<figcaption>차 원가</figcaption>") && evHtml.includes("<figcaption>셀 원가</figcaption>"));
+for (const [bad, error] of [
+  [{ ...ev, figures: [...ev.figures, { id: "x", drawing: "toaster", label: "x" }] }, /unknown drawing: toaster/],
+  [{ ...ev, parts: [...ev.parts.slice(0, 2), { ...ev.parts[2], figure: "nope" }] }, /points to unknown figure: nope/],
+  [{ ...ev, parts: [...ev.parts.slice(0, 2), { ...ev.parts[2], figure: undefined }] }, /has no region for part: lithium/],
+  [{ ...ev, parts: [{ ...ev.parts[0], drill: "nope" }, ...ev.parts.slice(1)] }, /drills into unknown figure: nope/],
+  [{ ...ev, parts: [{ ...ev.parts[0], kr: [{ ...ev.parts[0].kr[0], link: "/kr/missing/" }] }, ...ev.parts.slice(1)] }, /company link points to no published article: \/kr\/missing\//],
+]) {
+  write("site/value-chains/robot.json", JSON.stringify(bad));
+  git("add", "-A");
+  assert.throws(() => build(), error);
+}
 fs.rmSync(path.join(root, "site/value-chains"), { recursive: true });
 git("add", "-A");
 fs.rmSync(root, { recursive: true, force: true });

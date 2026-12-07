@@ -1436,7 +1436,7 @@ function buildSite(options) {
   assert(pages.every(page => !/^(admin|api|search|share|earnings|companies|strategies|value-chain)(\/|$)/.test(page.slug)), "Reserved application page slug");
   const markets = [...new Set(articles.map(article => article.market))].sort((a, b) => Object.keys(MARKET_LABELS).indexOf(a) - Object.keys(MARKET_LABELS).indexOf(b));
   const templates = Object.fromEntries(["layout", "article", "index"].map(name => [name, fs.readFileSync(path.join(TEMPLATE_DIR, `${name}.html`), "utf8")]));
-  const valueChains = valueChain.loadValueChains(options.valueChainsDir === undefined ? path.join(root, "site", "value-chains") : options.valueChainsDir, safety);
+  const valueChains = valueChain.loadValueChains(options.valueChainsDir === undefined ? path.join(root, "site", "value-chains") : options.valueChainsDir, safety, new Set(articles.map(article => article.slug)));
   const site = { config, templates, pages, markets, articles, valueChains, buildYear: options.buildYear || new Date().getFullYear() };
 
   fs.rmSync(outDir, { recursive: true, force: true });

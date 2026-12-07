@@ -24,7 +24,28 @@ function citedNumbers(value) {
   return [...JSON.stringify(value).matchAll(/\[(\d{1,2})\]/g)].map(match => Number(match[1]));
 }
 
-function validateChain(chain, file) {
+// A chain shows one drawing (`drawing`) or several switchable ones (`figures`).
+// Both forms are normalized here: every part gets the figure it belongs to and
+// the single `shareBar` becomes a one-item `shareBars` list.
+function figuresOf(chain) {
+  return chain.figures?.length ? chain.figures : [{ id: "main", drawing: chain.drawing, label: "" }];
+}
+
+function partFigure(chain, part) {
+  const figures = figuresOf(chain);
+  return part.figure || (figures.find(figure => DRAWINGS[figure.drawing]?.shapes[part.id]) || figures[0]).id;
+}
+
+function shareBarsOf(chain) {
+  return chain.shareBars || (chain.shareBar ? [chain.shareBar] : []);
+}
+
+// Site paths a company `link` may point to: "/<article slug>/".
+function linkSlug(link) {
+  return String(link || "").replace(/^\/+|\/+$/g, "");
+}
+
+function validateChain(chain, file, articleSlugs) {
   const fail = message => { throw new Error(`${file}: ${message}`); };
   if (!SLUG_RX.test(chain.slug || "")) fail("slug must be lowercase a-z0-9-");
   for (const key of ["title", "headline", "summary"]) if (!chain[key]) fail(`missing ${key}`);
@@ -35,30 +56,47 @@ function validateChain(chain, file) {
     if (!SLUG_RX.test(part.id || "") || ids.has(part.id)) fail(`bad or duplicate part id: ${part.id}`);
     ids.add(part.id);
   }
-  const drawing = DRAWINGS[chain.drawing];
-  if (!drawing) fail(`unknown drawing: ${chain.drawing} (use ${Object.keys(DRAWINGS).join(", ")})`);
-  for (const id of ids) if (!drawing.shapes[id]) fail(`drawing ${chain.drawing} has no region for part: ${id}`);
-  const segments = chain.shareBar?.segments || [];
-  if (segments.length > 8) fail(`share bar has ${segments.length} segments; at most 8 (colors vc-c0..vc-c7)`);
-  for (const segment of segments) if (!ids.has(segment.part)) fail(`share bar points to unknown part: ${segment.part}`);
+  const figures = new Map();
+  for (const figure of figuresOf(chain)) {
+    if (!SLUG_RX.test(figure.id || "") || figures.has(figure.id)) fail(`bad or duplicate figure id: ${figure.id}`);
+    if (!DRAWINGS[figure.drawing]) fail(`unknown drawing: ${figure.drawing} (use ${Object.keys(DRAWINGS).join(", ")})`);
+    figures.set(figure.id, figure);
+  }
+  for (const part of chain.parts) {
+    // A part with no shape must name its figure on purpose; it then shows as a chip only.
+    if (part.figure !== undefined && !figures.has(part.figure)) fail(`part ${part.id} points to unknown figure: ${part.figure}`);
+    if (part.drill !== undefined && !figures.has(part.drill)) fail(`part ${part.id} drills into unknown figure: ${part.drill}`);
+    if (part.figure === undefined && ![...figures.values()].some(figure => DRAWINGS[figure.drawing].shapes[part.id])) fail(`drawing ${[...figures.values()].map(figure => figure.drawing).join(", ")} has no region for part: ${part.id}`);
+    for (const company of [...(part.kr || []), ...(part.global || [])]) {
+      if (company.link === undefined) continue;
+      if (!/^\/[a-z0-9/-]+\/$/.test(company.link)) fail(`company link must be a site path like /kr/slug/: ${company.link}`);
+      if (articleSlugs && !articleSlugs.has(linkSlug(company.link))) fail(`company link points to no published article: ${company.link}`);
+    }
+  }
+  for (const figure of figures.values()) if (!chain.parts.some(part => partFigure(chain, part) === figure.id)) fail(`figure ${figure.id} has no parts`);
+  for (const bar of shareBarsOf(chain)) {
+    const segments = bar.segments || [];
+    if (segments.length > 8) fail(`share bar has ${segments.length} segments; at most 8 (colors vc-c0..vc-c7)`);
+    for (const segment of segments) if (!ids.has(segment.part)) fail(`share bar points to unknown part: ${segment.part}`);
+  }
   const sources = new Set((chain.sources || []).map(source => source.no));
   for (const n of citedNumbers({ ...chain, sources: [] })) if (!sources.has(n)) fail(`citation [${n}] has no numbered source`);
 }
 
-function loadValueChains(dir, safety) {
+function loadValueChains(dir, safety, articleSlugs) {
   if (!dir || !fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter(name => name.endsWith(".json")).sort().map(name => {
     const file = safety.checkPath(path.join(dir, name), "Value chain");
     const raw = fs.readFileSync(file, "utf8");
     safety.checkContent(raw, `Value chain ${name}`);
     const chain = JSON.parse(raw);
-    validateChain(chain, name);
+    validateChain(chain, name, articleSlugs);
     return chain;
   });
 }
 
 // ---------- product drawings ----------
-// Each chain names one drawing. Shapes are tagged with the part id they open,
+// Each figure names one drawing. Shapes are tagged with the part id they open,
 // badges sit at [x, y], statics are unclickable outlines and labels sit on top.
 // All drawings are portrait (about 260×580) so the layout fits every industry.
 
@@ -147,17 +185,70 @@ const STORAGE_SERVER = {
   badges: { chassis: [38, 300], psu: [70, 50], controller: [150, 58], dram: [116, 80], nic: [150, 101], hdd: [150, 207], backplane: [150, 303], ssd: [150, 505] },
 };
 
-const DRAWINGS = { humanoid: HUMANOID, "gb200-rack": GB200_RACK, "cpu-server": CPU_SERVER, "storage-server": STORAGE_SERVER };
+// Electric car seen from above, front at the top: e-axles at both ends, the
+// battery pack filling the floor between them, heat pump module up front.
+const EV_CAR = {
+  viewBox: "20 8 260 580",
+  title: "전기차 부품 그림 (위에서 본 모습)",
+  statics: rect(66, 120, 168, 6, 3, "vc-static") + rect(66, 468, 168, 6, 3, "vc-static")
+    + '<path class="vc-static vc-dash" d="M104 74V200M196 74V200"/>',
+  shapes: {
+    body: '<path d="M150 24c52 0 84 14 88 46v458c-4 32-36 44-88 44s-84-12-88-44V70c4-32 36-46 88-46z"/>'
+      + '<path class="vc-detail" d="M92 176h116l-14 22h-88zM96 520h108l-12-20h-84z"/>' + rect(70, 32, 26, 10, 4, "vc-detail") + rect(204, 32, 26, 10, 4, "vc-detail"),
+    chassis: [[40, 90], [236, 90], [40, 438], [236, 438]].map(([x, y]) => rect(x, y, 24, 66, 7)).join("") + rect(84, 150, 132, 8, 3),
+    thermal: rect(92, 46, 116, 26, 6) + repeat(5, i => rect(100 + 21 * i, 51, 15, 16, 2, "vc-detail")),
+    drive: [100, 448].map(y => rect(110, y, 80, 46, 8) + `<circle class="vc-detail" cx="132" cy="${y + 23}" r="13"/>` + rect(152, y + 10, 30, 26, 3, "vc-detail")).join(""),
+    battery: rect(82, 210, 136, 228, 8) + repeat(2, c => repeat(5, r => rect(92 + 60 * c, 220 + 42 * r, 56, 36, 3, "vc-detail"))),
+    adas: rect(136, 180, 28, 12, 4) + rect(126, 26, 48, 9, 4),
+  },
+  labels: label(150, 18, "앞") + label(150, 584, "뒤"),
+  badges: { body: [150, 540], chassis: [52, 76], thermal: [150, 59], drive: [208, 123], battery: [150, 324], adas: [182, 186] },
+};
 
-function drawingSvg(chain) {
-  const drawing = DRAWINGS[chain.drawing];
-  const parts = new Map(chain.parts.map(part => [part.id, part]));
+// Pouch-style cell cut open: aluminium foil, cathode, separator, anode on copper
+// foil, mirrored again; electrolyte fills the case; raw metals sit on top.
+const EV_CELL = {
+  viewBox: "20 8 260 580",
+  title: "배터리 셀 단면 그림",
+  statics: '<path class="vc-static vc-dash" d="M150 46v14"/>',
+  shapes: {
+    raw: [62, 106, 150, 194, 238].map(cx => `<circle cx="${cx}" cy="30" r="14"/>`).join(""),
+    process: rect(32, 62, 236, 506, 14) + rect(80, 52, 32, 14, 3) + rect(188, 52, 32, 14, 3),
+    electrolyte: rect(46, 76, 208, 478, 8) + [[54, 90], [246, 160], [54, 300], [246, 380], [54, 520], [246, 540]].map(([cx, cy]) => `<circle class="vc-detail" cx="${cx}" cy="${cy}" r="3"/>`).join(""),
+    foil: rect(62, 90, 176, 16, 2) + rect(62, 306, 176, 16, 2) + rect(62, 522, 176, 16, 2),
+    cathode: [110, 448].map(y => rect(62, y, 176, 70, 3) + repeat(8, i => `<circle class="vc-detail" cx="${74 + 22 * i}" cy="${y + 35}" r="7"/>`)).join(""),
+    separator: [184, 430].map(y => rect(62, y, 176, 14, 2) + `<path class="vc-detail vc-dash" d="M66 ${y + 7}h168"/>`).join(""),
+    anode: [202, 326].map(y => rect(62, y, 176, 100, 3) + repeat(6, i => rect(70 + 28 * i, y + 40, 22, 20, 2, "vc-detail"))).join(""),
+  },
+  labels: ["Li", "Ni", "Co", "Mn", "Fe"].map((text, i) => label([62, 106, 150, 194, 238][i], 34, text)).join("")
+    + label(150, 102, "알루미늄박") + label(150, 318, "동박") + label(150, 534, "알루미늄박"),
+  badges: { raw: [262, 14], process: [44, 74], electrolyte: [254, 300], foil: [252, 98], cathode: [252, 145], separator: [252, 191], anode: [252, 252] },
+};
+
+const DRAWINGS = { humanoid: HUMANOID, "gb200-rack": GB200_RACK, "cpu-server": CPU_SERVER, "storage-server": STORAGE_SERVER, "ev-car": EV_CAR, "ev-cell": EV_CELL };
+
+function drawingSvg(chain, figure = figuresOf(chain)[0]) {
+  const drawing = DRAWINGS[figure.drawing];
+  const parts = new Map(chain.parts.filter(part => partFigure(chain, part) === figure.id).map(part => [part.id, part]));
   const regions = Object.entries(drawing.shapes).filter(([id]) => parts.has(id)).map(([id, shapes]) => {
     const part = parts.get(id);
     return `<a class="vc-region" data-part="${id}" href="#vc-${id}" aria-label="${escapeHtml(`${part.no}. ${part.name}`)}">${shapes}</a>`;
   });
   const badges = Object.entries(drawing.badges).filter(([id]) => parts.has(id)).map(([id, [x, y]]) => `<g class="vc-badge" data-part="${id}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 4}">${parts.get(id).no}</text></g>`);
-  return `<svg class="vc-drawing" viewBox="${drawing.viewBox}" role="img" aria-labelledby="vc-drawing-title"><title id="vc-drawing-title">${escapeHtml(drawing.title)}. 번호를 누르면 부품 설명이 열립니다.</title>${drawing.statics}${regions.join("")}${drawing.labels || ""}${badges.join("")}</svg>`;
+  const titleId = figure.id === "main" ? "vc-drawing-title" : `vc-drawing-title-${figure.id}`;
+  return `<svg class="vc-drawing" viewBox="${drawing.viewBox}" role="img" aria-labelledby="${titleId}"><title id="${titleId}">${escapeHtml(drawing.title)}. 번호를 누르면 부품 설명이 열립니다.</title>${drawing.statics}${regions.join("")}${drawing.labels || ""}${badges.join("")}</svg>`;
+}
+
+// One figure block per drawing: tabs switch between them when JS runs; without
+// JS every figure is stacked so all regions stay reachable.
+function figuresHtml(chain) {
+  const figures = figuresOf(chain);
+  const chips = figure => `<ul class="vc-chips" aria-label="${escapeHtml(figure.label || "부품")} 목록">${chain.parts.filter(part => partFigure(chain, part) === figure.id).map(part => `<li><a data-part="${part.id}" href="#vc-${part.id}"><b>${part.no}</b>${escapeHtml(part.name)}</a></li>`).join("")}</ul>`;
+  const caption = "<figcaption>번호나 부위를 누르면 오른쪽에 부품 설명이 열린다.</figcaption>";
+  if (figures.length === 1) return `<figure class="vc-figure">${drawingSvg(chain, figures[0])}${caption}${chips(figures[0])}</figure>`;
+  const tabs = `<div class="vc-tabs" role="tablist">${figures.map(figure => `<button type="button" role="tab" data-fig="${figure.id}">${escapeHtml(figure.label)}</button>`).join("")}</div>`;
+  const blocks = figures.map(figure => `<div class="vc-fig" data-fig="${figure.id}" role="tabpanel"><p class="vc-fig-label">${escapeHtml(figure.label)}</p>${drawingSvg(chain, figure)}${chips(figure)}</div>`).join("");
+  return `<figure class="vc-figure">${tabs}${blocks}${caption}</figure>`;
 }
 
 // ---------- detail panel ----------
@@ -165,15 +256,24 @@ function drawingSvg(chain) {
 function companyList(items, kind) {
   return `<ul class="vc-cos">${items.map(item => {
     const tag = kind === "kr" ? (item.ticker ? `<span class="vc-tk">${escapeHtml(item.ticker)}</span>` : `<span class="vc-tk vc-tk-none">비상장·미기재</span>`) : `<span class="vc-tk">${escapeHtml(item.country)}</span>`;
-    return `<li><b>${escapeHtml(item.name)}</b>${tag}<p>${citeHtml(item.what)}</p></li>`;
+    const link = item.link ? ` <a class="vc-link" href="${escapeHtml(item.link)}">사이트 리서치 →</a>` : "";
+    return `<li><b>${escapeHtml(item.name)}</b>${tag}<p>${citeHtml(item.what)}${link}</p></li>`;
   }).join("")}</ul>`;
 }
 
-function partHtml(part, active) {
+// A part with `drill` gets a button that opens the first part of that figure.
+function drillHtml(chain, part) {
+  if (!part.drill) return "";
+  const figure = figuresOf(chain).find(item => item.id === part.drill);
+  const target = chain.parts.find(item => partFigure(chain, item) === figure.id);
+  return `<p><a class="vc-drill" data-part="${target.id}" href="#vc-${target.id}">${escapeHtml(figure.label)} 속 소재 보기 →</a></p>`;
+}
+
+function partHtml(part, active, chain) {
   const prices = part.prices?.length ? `<dl class="vc-prices">${part.prices.map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${citeHtml(v)}</dd></div>`).join("")}</dl>` : "";
   const kr = part.kr?.length ? companyList(part.kr, "kr") : `<p class="vc-none">${citeHtml(part.krNote || "검토한 자료에서 명시된 국내 기업이 없었다.")}</p>`;
   const global = part.global?.length ? companyList(part.global, "global") : `<p class="vc-none">${citeHtml(part.globalNote || "검토한 자료에서 명시된 해외 기업이 없었다.")}</p>`;
-  return `<section class="vc-part${active ? " on" : ""}" id="vc-${part.id}" data-part="${part.id}" tabindex="-1">
+  return `<section class="vc-part${active ? " on" : ""}" id="vc-${part.id}" data-part="${part.id}" data-fig="${partFigure(chain, part)}" tabindex="-1">
 <p class="vc-where">${part.no}. ${escapeHtml(part.where)}</p>
 <h3>${escapeHtml(part.name)}</h3>
 <div class="vc-share"><span>원가 비중</span><strong>${escapeHtml(part.share)}</strong></div>
@@ -181,6 +281,7 @@ function partHtml(part, active) {
 <p>${citeHtml(part.role)}</p>
 ${prices}${part.count ? `<p class="vc-count"><span>대당 수량</span> ${citeHtml(part.count)}</p>` : ""}
 <p class="vc-point">${citeHtml(part.point)}</p>
+${drillHtml(chain, part)}
 <h4>한국 기업</h4>${kr}
 <h4>해외 기업</h4>${global}
 </section>`;
@@ -194,9 +295,7 @@ function tableHtml(table) {
   return `<div class="table-scroll" role="region" aria-label="${escapeHtml(table.title)}" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
 }
 
-function shareBarHtml(chain) {
-  const bar = chain.shareBar;
-  if (!bar) return "";
+function shareBarHtml(chain, bar) {
   const parts = new Map(chain.parts.map(part => [part.id, part]));
   const segments = bar.segments.map((segment, index) => `<a class="vc-seg vc-c${index}" data-part="${segment.part}" href="#vc-${segment.part}" style="flex-basis:${segment.share}%" title="${escapeHtml(`${segment.label} ${segment.share}%`)}"><span>${segment.share >= 8 ? `${segment.share}%` : ""}</span></a>`).join("");
   const legend = bar.segments.map((segment, index) => `<li><a data-part="${segment.part}" href="#vc-${segment.part}"><i class="vc-c${index}"></i>${escapeHtml(segment.label)} <b>${segment.share}%</b><small>${parts.get(segment.part).no}</small></a></li>`).join("");
@@ -215,6 +314,8 @@ root.classList.add('vc-js');
 const panes=[...root.querySelectorAll('.vc-part')],ids=new Set(panes.map(p=>p.dataset.part)),detail=root.querySelector('.vc-detail-pane');
 function show(id,{focus=false,scroll=false}={}){if(!ids.has(id))return;
 panes.forEach(p=>p.classList.toggle('on',p.dataset.part===id));
+const fig=root.querySelector('#vc-'+id).dataset.fig;root.querySelectorAll('.vc-fig').forEach(f=>f.classList.toggle('on',f.dataset.fig===fig));
+root.querySelectorAll('.vc-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fig===fig)));
 root.querySelectorAll('[data-part]').forEach(el=>{if(el.classList.contains('vc-part'))return;el.classList.toggle('is-on',el.dataset.part===id);if(el.matches('a,button'))el.toggleAttribute('aria-current',el.dataset.part===id)});
 if(scroll&&matchMedia('(max-width:860px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
 if(focus)root.querySelector('#vc-'+id).focus({preventScroll:true});}
@@ -222,6 +323,7 @@ root.addEventListener('click',e=>{const a=e.target.closest('a[data-part]');if(!a
 root.addEventListener('mouseover',e=>{const a=e.target.closest('.vc-region,.vc-seg');root.querySelectorAll('.is-hover').forEach(el=>el.classList.remove('is-hover'));if(a)root.querySelectorAll('[data-part="'+a.dataset.part+'"]').forEach(el=>el.classList.add('is-hover'));});
 root.addEventListener('mouseleave',()=>root.querySelectorAll('.is-hover').forEach(el=>el.classList.remove('is-hover')));
 const start=location.hash.replace('#vc-','');show(ids.has(start)?start:panes[0].dataset.part);
+root.querySelectorAll('.vc-tabs button').forEach(b=>b.addEventListener('click',()=>{const p=panes.find(x=>x.dataset.fig===b.dataset.fig);if(!p)return;history.replaceState(null,'','#vc-'+p.dataset.part);show(p.dataset.part);}));
 })();</script>`;
 
 const VC_STYLE = `<style>
@@ -245,6 +347,16 @@ const VC_STYLE = `<style>
 .vc-drawing .vc-region:focus-visible>*{stroke:var(--accent);stroke-width:4}
 .vc-badge circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.vc-badge text{fill:var(--bg);font:700 12px var(--sans);text-anchor:middle;pointer-events:none}.vc-badge{pointer-events:none}
 .vc-badge.is-on circle,.vc-badge.is-hover circle{fill:var(--accent)}
+.vc-tabs{display:none;gap:4px;margin:0 0 12px;padding:3px;background:var(--line);border-radius:999px}
+.vc.vc-js .vc-tabs{display:flex}
+.vc-tabs button{flex:1;border:0;background:none;border-radius:999px;padding:8px 12px;font:600 var(--fs-sm) var(--sans);color:var(--ink-2);cursor:pointer}
+.vc-tabs button[aria-selected="true"]{background:var(--bg);color:var(--accent-text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.vc-fig+.vc-fig{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.vc-fig-label{font-weight:700;font-size:var(--fs-sm);margin:0 0 8px;color:var(--ink-2)}
+.vc.vc-js .vc-fig{display:none}.vc.vc-js .vc-fig.on{display:block}.vc.vc-js .vc-fig+.vc-fig{margin-top:0;padding-top:0;border-top:0}.vc.vc-js .vc-fig-label{display:none}
+.vc-drill{display:inline-block;padding:8px 14px;border:1px solid var(--accent);border-radius:999px;color:var(--accent-text);font-weight:700;font-size:var(--fs-sm);text-decoration:none}
+.vc-drill:hover{background:var(--accent-soft)}
+.vc-link{font-size:var(--fs-xs);color:var(--accent-text);white-space:nowrap;margin-left:4px}
 .vc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .vc-chips a{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:var(--fs-sm);color:var(--ink);text-decoration:none;background:var(--bg)}
 .vc-chips a b{font-size:var(--fs-xs);color:var(--muted)}
@@ -307,7 +419,6 @@ const VC_STYLE = `<style>
 function renderValueChain(chain, { baseUrl }) {
   const url = `${baseUrl}/value-chain/${chain.slug}/`;
   const start = chain.parts[0].id;
-  const chips = chain.parts.map(part => `<li><a data-part="${part.id}" href="#vc-${part.id}"><b>${part.no}</b>${escapeHtml(part.name)}</a></li>`).join("");
   const facts = (chain.keyFacts || []).map(fact => `<div><dt>${escapeHtml(fact.label)}</dt><dd><strong>${escapeHtml(fact.value)}</strong><small>${citeHtml(fact.note)}</small></dd></div>`).join("");
   const groups = chain.assemblers ? `<h2>${escapeHtml(chain.assemblers.title)}</h2><p>${citeHtml(chain.assemblers.intro)}</p><dl class="vc-groups">${chain.assemblers.groups.map(group => `<div><dt>${escapeHtml(group.label)}</dt><dd>${citeHtml(group.items)}</dd></div>`).join("")}</dl>` : "";
   const forecast = chain.forecast?.length ? `<h2>앞으로의 원가와 물량</h2>${chain.forecast.map(text => `<p>${citeHtml(text)}</p>`).join("")}` : "";
@@ -317,10 +428,10 @@ function renderValueChain(chain, { baseUrl }) {
 <p class="vc-meta">${escapeHtml(chain.title)} · 자료 기준일 <time datetime="${chain.asOf}">${chain.asOf}</time>${chain.dateModified !== chain.datePublished ? ` · 수정 ${chain.dateModified}` : ""}</p>
 <div class="vc-lead">${(chain.lead || []).map(text => `<p>${citeHtml(text)}</p>`).join("")}</div>
 ${facts ? `<dl class="vc-facts">${facts}</dl>` : ""}</header>
-${shareBarHtml(chain)}
+${shareBarsOf(chain).map(bar => shareBarHtml(chain, bar)).join("\n")}
 <div class="vc-explore">
-<figure class="vc-figure">${drawingSvg(chain)}<figcaption>번호나 부위를 누르면 오른쪽에 부품 설명이 열린다.</figcaption><ul class="vc-chips" aria-label="부품 목록">${chips}</ul></figure>
-<div class="vc-detail-pane" aria-live="polite">${chain.parts.map(part => partHtml(part, part.id === start)).join("\n")}</div>
+${figuresHtml(chain)}
+<div class="vc-detail-pane" aria-live="polite">${chain.parts.map(part => partHtml(part, part.id === start, chain)).join("\n")}</div>
 </div>
 <div class="vc-body">
 ${table(chain.costTable)}
