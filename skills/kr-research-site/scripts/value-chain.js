@@ -85,7 +85,7 @@ function validateChain(chain, file, articleSlugs) {
 
 function loadValueChains(dir, safety, articleSlugs) {
   if (!dir || !fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter(name => name.endsWith(".json")).sort().map(name => {
+  const chains = fs.readdirSync(dir).filter(name => name.endsWith(".json")).sort().map(name => {
     const file = safety.checkPath(path.join(dir, name), "Value chain");
     const raw = fs.readFileSync(file, "utf8");
     safety.checkContent(raw, `Value chain ${name}`);
@@ -93,6 +93,13 @@ function loadValueChains(dir, safety, articleSlugs) {
     validateChain(chain, name, articleSlugs);
     return chain;
   });
+  // `related` links point at other chains, so they can only be checked once all are loaded.
+  const slugs = new Set(chains.map(chain => chain.slug));
+  for (const chain of chains) for (const item of chain.related || []) {
+    if (!slugs.has(item.slug) || item.slug === chain.slug) throw new Error(`${chain.slug}: related points to unknown value chain: ${item.slug}`);
+    if (!item.label) throw new Error(`${chain.slug}: related ${item.slug} needs a label`);
+  }
+  return chains;
 }
 
 // ---------- product drawings ----------
@@ -132,13 +139,13 @@ const GB200_RACK = {
     + '<path class="vc-static vc-dash" d="M62 378L34 462M238 378L266 462"/>' + rect(30, 462, 240, 122, 4, "vc-static"),
   shapes: {
     rack: rect(30, 14, 240, 10, 2) + rect(30, 24, 10, 404) + rect(260, 24, 10, 404) + rect(30, 428, 240, 10, 2) + '<circle cx="48" cy="446" r="5"/><circle cx="252" cy="446" r="5"/>',
-    cooling: rect(43, 26, 15, 400, 3) + '<path class="vc-detail vc-dash" d="M48 32v388M53 32v388"/>' + rect(44, 525, 184, 8, 3) + '<circle cx="40" cy="529" r="4"/>',
     cable: rect(242, 26, 15, 400, 3) + '<path class="vc-detail vc-dash" d="M246 32v388M250 32v388M254 32v388"/>',
     power: repeat(3, i => rect(62, 28 + 12 * i, 176, 11, 1)) + repeat(3, i => rect(62, 384 + 12 * i, 176, 11, 1)),
     switch: repeat(9, i => rect(62, 186 + 11 * i, 176, 10, 1)),
     pcb: rect(38, 480, 196, 98, 3),
     gpu: [[44, 486], [98, 486], [44, 538], [98, 538]].map(([x, y]) => rect(x, y, 48, 36, 2) + rect(x + 12, y + 9, 24, 18, 2, "vc-detail")).join(""),
     cpu: [486, 538].map(y => rect(152, y, 40, 36, 2) + rect(162, y + 9, 20, 18, 2, "vc-detail")).join(""),
+    cooling: rect(43, 26, 15, 400, 3) + '<path class="vc-detail vc-dash" d="M48 32v388M53 32v388"/>' + rect(44, 525, 184, 8, 3) + '<circle cx="40" cy="529" r="4"/>',
     network: repeat(4, i => rect(240, 486 + 23 * i, 24, 19, 2)),
   },
   labels: label(150, 128, "컴퓨트 트레이 10개") + label(150, 336, "컴퓨트 트레이 8개") + label(150, 474, "컴퓨트 트레이 1개 확대"),
@@ -331,6 +338,7 @@ const VC_STYLE = `<style>
 .vc-head h1{font-size:var(--fs-2xl);line-height:1.25;letter-spacing:-.03em;margin:0 0 12px}
 .vc-meta{color:var(--muted);font-size:var(--fs-sm);margin:0 0 20px}
 .vc-lead p{font-size:var(--fs-base);line-height:1.85;margin:0 0 16px;max-width:var(--read)}
+.vc-related{font-size:var(--fs-sm);color:var(--muted);margin:0 0 8px}.vc-related a{color:var(--accent-text);font-weight:700}
 .vc-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:24px 0 8px}
 .vc-facts div{background:var(--bg);padding:14px 16px}.vc-facts dt{font-size:var(--fs-sm);color:var(--muted)}.vc-facts dd{margin:4px 0 0}.vc-facts strong{display:block;font-size:var(--fs-lg);letter-spacing:-.02em}.vc-facts small{color:var(--muted);font-size:var(--fs-xs)}
 .vc-explore{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:32px;margin:32px 0 16px;align-items:start}
@@ -343,7 +351,7 @@ const VC_STYLE = `<style>
 .vc-drawing .vc-region.is-hover>*{fill:var(--accent-soft);stroke:var(--accent)}
 .vc-drawing .vc-region.is-on>*{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
 .vc-drawing .vc-region.is-on .vc-dash{fill:none}
-.vc-drawing .vc-label{fill:var(--muted);font:600 11px var(--sans);text-anchor:middle;pointer-events:none}
+.vc-drawing .vc-label{fill:var(--muted);font:600 11px var(--sans);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
 .vc-drawing .vc-region:focus-visible>*{stroke:var(--accent);stroke-width:4}
 .vc-badge circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.vc-badge text{fill:var(--bg);font:700 12px var(--sans);text-anchor:middle;pointer-events:none}.vc-badge{pointer-events:none}
 .vc-badge.is-on circle,.vc-badge.is-hover circle{fill:var(--accent)}
@@ -427,6 +435,7 @@ function renderValueChain(chain, { baseUrl }) {
 <header class="vc-head"><p class="vc-kicker"><a href="/value-chain/">밸류체인</a></p><h1>${escapeHtml(chain.headline)}</h1>
 <p class="vc-meta">${escapeHtml(chain.title)} · 자료 기준일 <time datetime="${chain.asOf}">${chain.asOf}</time>${chain.dateModified !== chain.datePublished ? ` · 수정 ${chain.dateModified}` : ""}</p>
 <div class="vc-lead">${(chain.lead || []).map(text => `<p>${citeHtml(text)}</p>`).join("")}</div>
+${chain.related?.length ? `<p class="vc-related">함께 보기: ${chain.related.map(item => `<a href="/value-chain/${item.slug}/">${escapeHtml(item.label)}</a>`).join(" · ")}</p>` : ""}
 ${facts ? `<dl class="vc-facts">${facts}</dl>` : ""}</header>
 ${shareBarsOf(chain).map(bar => shareBarHtml(chain, bar)).join("\n")}
 <div class="vc-explore">

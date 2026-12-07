@@ -1,0 +1,235 @@
+{
+  "slug": "cpu-server",
+  "drawing": "cpu-server",
+  "title": "일반 CPU 서버 원가와 부품 밸류체인",
+  "headline": "범용 서버 원가의 무게중심이 CPU에서 메모리로 옮겨 갔다",
+  "summary": "J.P.모건 서버 BOM과 가트너·TrendForce 자료를 대조해 2소켓 일반 서버의 부품별 원가 비중과 부품마다 납품하는 한국·해외 기업을 한 장으로 정리했다.",
+  "asOf": "2026-12-07",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "related": [
+    { "slug": "ai-server", "label": "AI 서버 (GB200 NVL72)" },
+    { "slug": "storage-server", "label": "스토리지 서버" }
+  ],
+  "lead": [
+    "AI 가속기가 없는 일반 서버는 CPU 두 개와 메모리, SSD가 원가 대부분이다. J.P.모건은 2023년에 7,580달러짜리 2소켓 서버에서 CPU를 29%, D램 모듈과 SSD를 각각 18%로 추정했다. 반도체가 원가의 65~70%를 차지한다 [1].",
+    "그 뒤 메모리 값이 뛰면서 무게중심이 옮겨 갔다. 서버 D램 계약가는 2026년 한 해 약 270%, 기업용 SSD는 235% 오를 것으로 예상됐다 [3]. 가트너는 비 AI 서버 원가에서 메모리 비중이 2025년 45%에서 2030년 3분의 2까지 오를 것으로 본다 [2]. 아래 막대는 2023년 가격 기준이라 지금은 메모리 칸이 훨씬 크다."
+  ],
+  "keyFacts": [
+    { "label": "메모리 비중 (2023)", "value": "36%", "note": "D램 모듈 18% + SSD 18%, J.P.모건 [1]" },
+    { "label": "메모리 비중 전망", "value": "45% → 3분의 2", "note": "비 AI 서버 2025→2030년, 가트너 [2]" },
+    { "label": "서버 D램 계약가", "value": "약 +270%", "note": "2026년 누적 예상, TrendForce [3]" },
+    { "label": "기업용 SSD 가격", "value": "약 +235%", "note": "2026년 누적 예상, TrendForce [3]" }
+  ],
+  "shareBar": {
+    "title": "2소켓 일반 서버 원가 비중 (J.P.모건 2023년 4월 추정, 합계 7,580달러)",
+    "source": "[1] J.P.모건 Table 5·Figure 6",
+    "segments": [
+      { "part": "cpu", "label": "CPU", "share": 29 },
+      { "part": "dram", "label": "D램 모듈", "share": 18 },
+      { "part": "ssd", "label": "SSD", "share": 18 },
+      { "part": "chassis", "label": "조립·시험·마진", "share": 16 },
+      { "part": "board", "label": "메인보드·PCB", "share": 8 },
+      { "part": "chassis", "label": "케이스·팬·백플레인 등", "share": 5 },
+      { "part": "psu", "label": "전원", "share": 4 },
+      { "part": "nic", "label": "NIC", "share": 2 }
+    ]
+  },
+  "parts": [
+    {
+      "id": "cpu",
+      "no": 1,
+      "name": "CPU (2소켓)",
+      "where": "메인보드 가운데 소켓 2개",
+      "role": "서버의 연산을 맡는다. J.P.모건이 원가를 추정한 일반 서버는 CPU 2개를 꽂는 2소켓 구성이다 [1].",
+      "share": "29%",
+      "shareNote": "J.P.모건 2023년 추정, 2,166달러 [1]. 같은 보고서의 H100 8개 AI 서버에서는 CPU가 9%다 [1].",
+      "point": "AI 서버에서 CPU는 핵심 실리콘이 아니지만 [1], 일반 서버에서는 여전히 가장 비싼 단일 부품이다 [1].",
+      "kr": [],
+      "krNote": "검토한 자료에서 서버 CPU 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "인텔", "country": "미국", "what": "제온. 엔비디아 DGX H100의 기본 CPU가 4세대 제온 8480C [1]" },
+        { "name": "AMD", "country": "미국", "what": "EPYC. 엔비디아 DGX A100의 기본 CPU가 EPYC 7742 [1]" }
+      ]
+    },
+    {
+      "id": "dram",
+      "no": 2,
+      "name": "D램 모듈 (DDR5 RDIMM)",
+      "where": "CPU 양옆 DIMM 슬롯",
+      "role": "CPU가 바로 쓰는 메인 메모리다. 2026년 3분기에는 북미 CSP의 RDIMM 추가 주문이 D램 계약가 상승을 이끌었다 [4].",
+      "share": "18% (2023년 가격)",
+      "shareNote": "J.P.모건 2023년 추정, DDR5 1,380달러 [1]. 모건스탠리는 전통 서버 BOM에서 D램·낸드가 역사적으로 약 40%였다고 본다 [5].",
+      "prices": [
+        ["서버 D램 계약가", "2025년 하반기 누적 +64%, 2026년 약 +270% 예상 [3]"],
+        ["2026년 4분기 D램 계약가", "범용 +10~15%, HBM 포함 +15~20% 전망 [4]"]
+      ],
+      "point": "AI 서버에서도 메모리가 원가를 차지한다. 구글은 AI 서버 하드웨어 BOM의 75% 이상이 고성능 메모리라고 밝혔다 [6].",
+      "kr": [
+        { "name": "삼성전자", "ticker": "005930", "what": "D램 매출 1위. 2026년 3분기 728억 달러, 점유율 37.8% [4]" },
+        { "name": "SK하이닉스", "ticker": "000660", "what": "D램 매출 2위. 2026년 3분기 약 553억 달러, 점유율 28.7% [4]" }
+      ],
+      "global": [
+        { "name": "마이크론", "country": "미국", "what": "D램 매출 3위. 2026년 3분기 397.5억 달러, 점유율 20.6% [4]" },
+        { "name": "난야", "country": "대만", "what": "D램. 2026년 3분기 매출 약 41.8억 달러 [4]" }
+      ]
+    },
+    {
+      "id": "ssd",
+      "no": 3,
+      "name": "SSD (기업용 eSSD)",
+      "where": "앞면 드라이브 베이",
+      "role": "운영체제와 데이터를 담는다. 생성형 AI 확산으로 고용량 QLC eSSD 보급이 늘어날 것으로 본다 [7].",
+      "share": "18% (2023년 가격)",
+      "shareNote": "J.P.모건 2023년 추정, 1,365달러 [1].",
+      "prices": [
+        ["기업용 SSD 가격", "2025년 하반기 +35%, 2026년 누적 +235% 예상 [3]"]
+      ],
+      "point": "JP모간은 2027년 eSSD가 전 세계 낸드 비트 수요의 48%로 스마트폰(30%)과 PC(22%)를 제치고 최대 수요처가 될 것으로 본다 [7].",
+      "kr": [
+        { "name": "삼성전자", "ticker": "005930", "what": "PCIe 6.0 eSSD 'PM1763' 양산(2026.7), 256TB 서버용 SSD [7]" },
+        { "name": "SK하이닉스", "ticker": "000660", "what": "PEB210 E1.S, PS1110 E3.S, QLC 122TB PS1101 E3.S [7]" }
+      ],
+      "global": [],
+      "globalNote": "검토한 자료에서 eSSD 공급사로 명시된 해외 기업은 없었다."
+    },
+    {
+      "id": "board",
+      "no": 4,
+      "name": "메인보드 PCB",
+      "where": "CPU와 메모리가 꽂히는 기판",
+      "role": "CPU 소켓, DIMM 슬롯, PCIe 슬롯을 잇는 다층 기판이다.",
+      "share": "8%",
+      "shareNote": "J.P.모건 2023년 추정, 2소켓 메인보드 300 + PCB 325달러 [1].",
+      "point": "고다층 기판 업체의 주력은 AI 가속기와 네트워크 장비다. 이수페타시스의 2024년 매출에서 일반 서버 및 기타는 11%였다 [8].",
+      "kr": [
+        { "name": "이수페타시스", "ticker": "007660", "what": "고다층 MLB. 2024년 매출의 11%가 일반 서버 및 기타 [8]" }
+      ],
+      "global": [
+        { "name": "인벤텍", "country": "대만", "what": "서버 메인보드 ODM (2023년 GPU 서버 기준) [1]" }
+      ]
+    },
+    {
+      "id": "nic",
+      "no": 5,
+      "name": "NIC (네트워크 카드)",
+      "where": "뒷면 OCP·PCIe 슬롯",
+      "role": "서버를 데이터센터 네트워크에 잇는다.",
+      "share": "2%",
+      "shareNote": "J.P.모건 2023년 추정, 155달러 [1].",
+      "point": "GPU마다 고속 NIC를 다는 AI 서버와 달리, 일반 서버에서 네트워크 카드는 원가의 2%다 [1].",
+      "kr": [],
+      "krNote": "검토한 자료에서 서버 NIC 공급사로 명시된 국내 기업은 없었다.",
+      "global": [],
+      "globalNote": "검토한 자료에서 서버 NIC 공급사로 명시된 해외 기업은 없었다."
+    },
+    {
+      "id": "psu",
+      "no": 6,
+      "name": "전원 공급 장치 (PSU)",
+      "where": "뒷면 양쪽",
+      "role": "콘센트의 교류를 서버 부품이 쓰는 직류로 바꾼다.",
+      "share": "4%",
+      "shareNote": "J.P.모건 2023년 추정, 300달러 [1].",
+      "point": "J.P.모건은 AI 서버의 전력 소비가 커서 전원·팬 업체의 기회가 크다고 봤다 [1].",
+      "kr": [],
+      "krNote": "검토한 자료에서 서버 PSU 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "델타 일렉트로닉스", "country": "대만", "what": "AI 서버 전원과 팬 [1]" }
+      ]
+    },
+    {
+      "id": "cooling",
+      "no": 7,
+      "name": "냉각 (팬·히트싱크)",
+      "where": "드라이브와 메인보드 사이 팬 벽",
+      "role": "앞에서 공기를 빨아들여 CPU와 메모리를 식히고 뒤로 내보낸다.",
+      "share": "약 1.4%",
+      "shareNote": "J.P.모건 2023년 추정, 팬 75 + 방열 모듈 30달러 [1]. 막대에서는 케이스 등과 묶었다.",
+      "point": "J.P.모건은 서버 전력이 커질수록 팬 업체의 기회가 커진다고 봤다 [1].",
+      "kr": [],
+      "krNote": "검토한 자료에서 서버 팬·방열 부품 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "순원(Sunonwealth)", "country": "대만", "what": "AI 서버 팬 [1]" },
+        { "name": "델타 일렉트로닉스", "country": "대만", "what": "AI 서버 전원과 팬 [1]" }
+      ]
+    },
+    {
+      "id": "bmc",
+      "no": 8,
+      "name": "BMC (원격 관리 칩)",
+      "where": "메인보드 뒤쪽",
+      "role": "서버 전원이 꺼져 있어도 원격으로 상태를 보고, 재부팅과 펌웨어 갱신을 하는 관리용 칩이다.",
+      "share": "메인보드에 포함",
+      "shareNote": "J.P.모건 BOM은 BMC를 따로 나누지 않았다 [1].",
+      "point": "작은 칩이지만 서버마다 들어간다. J.P.모건은 ASPEED 매출에서 AI 서버 BMC 비중을 1%로 봤다 (2023년) [1].",
+      "kr": [],
+      "krNote": "검토한 자료에서 BMC 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "ASPEED", "country": "대만", "what": "서버 BMC [1]" }
+      ]
+    },
+    {
+      "id": "chassis",
+      "no": 9,
+      "name": "섀시·ODM 조립",
+      "where": "철제 케이스 전체",
+      "role": "판금 케이스, 드라이브 백플레인, 케이블을 갖춘 상자에 부품을 넣고 ODM이 조립·시험해 출하한다.",
+      "share": "21% (조립·시험·마진 16% + 케이스 등 5%)",
+      "shareNote": "J.P.모건 2023년 추정. 조립·시험 495, 마진 689, 판금·섀시 120, 백플레인·캐디 140, 팬·방열 105, 케이블·라이저 40달러 [1].",
+      "point": "조립·시험과 마진이 원가의 16%로 메인보드와 PCB를 합친 것보다 크다 [1].",
+      "kr": [],
+      "krNote": "검토한 자료에서 서버 ODM으로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "폭스콘(FII)", "country": "대만", "what": "서버 ODM (2023년 GPU 서버 기준) [1]" },
+        { "name": "콴타", "country": "대만", "what": "서버 ODM (2023년 GPU 서버 기준) [1]" },
+        { "name": "위스트론", "country": "대만", "what": "서버 ODM (2023년 GPU 서버 기준) [1]" },
+        { "name": "위윈", "country": "대만", "what": "서버 ODM (2023년 GPU 서버 기준) [1]" }
+      ]
+    }
+  ],
+  "costTable": {
+    "title": "자료별 서버 메모리 비중",
+    "intro": "자료마다 기준 시점과 서버 종류가 다르지만, 메모리 비중은 한 방향으로 오른다.",
+    "headers": ["자료", "기준", "메모리 비중"],
+    "rows": [
+      ["J.P.모건 [1]", "2소켓 일반 서버, 2023년 4월", "D램 18% + SSD 18% = 36%"],
+      ["모건스탠리 [5]", "전통 서버의 역사적 평균 (2026년 9월 보고서)", "D램·낸드 약 40%"],
+      ["가트너 [2]", "비 AI 일반 서버", "2025년 45% → 2030년 3분의 2"],
+      ["구글 [6]", "AI 서버 하드웨어 BOM, 2026년 9월", "고성능 메모리 75% 이상"]
+    ],
+    "note": "모건스탠리 수치는 TechFlow의 요약 기사로만 확인했다. 가트너 수치는 아이티데일리 보도로 확인했다."
+  },
+  "priceTable": {
+    "title": "일반 서버와 AI 서버의 BOM 비교",
+    "intro": "같은 보고서에서 AI 서버 원가는 일반 서버의 15~32배였다 [1].",
+    "headers": ["항목 (달러)", "일반 서버", "A100 8개 서버", "H100 8개 서버"],
+    "rows": [
+      ["GPU", "0", "80,000 (71%)", "200,000 (83%)"],
+      ["CPU", "2,166 (29%)", "13,900 (12%)", "21,420 (9%)"],
+      ["D램 모듈", "1,380 (18%)", "4,600 (4%)", "4,600 (2%)"],
+      ["SSD", "1,365 (18%)", "6,825 (6%)", "6,825 (3%)"],
+      ["합계", "7,580", "112,877", "240,397"]
+    ],
+    "source": "[1] J.P.모건 Table 5 (2023년 4월)"
+  },
+  "forecast": [
+    "TrendForce는 D램과 낸드가 주요 CSP 설비투자에서 차지하는 비중이 2026년 47%, 2027년 68%로 오를 것으로 본다 [3].",
+    "다만 2026년 2분기 이후 맺은 일부 장기계약에는 가격 상한이 들어 있어 추가 상승을 제한할 수 있다 [3]."
+  ],
+  "sources": [
+    { "no": 1, "label": "J.P. Morgan Albert Hung 외, 「AI Servers: Deconstructing the BoM and understanding potential upside for Asia Tech hardware」, 2023-04-16 (Table 1·5, Figure 6) · 공개 사본", "url": "https://www.slideshare.net/slideshow/server-industry-report/259157097", "trust": "중간" },
+    { "no": 2, "label": "아이티데일리 권영석, 「AI에 쏠린 메모리, 범용 서버값 4배↑」, 2026-10-15 (가트너 「AI 붐 속의 2027년 서버 및 스토리지 비용」 인용)", "url": "https://www.itdaily.kr/news/articleView.html?idxno=242220", "trust": "중간" },
+    { "no": 3, "label": "TrendForce 보도자료, 「Memory Prices Soar; DRAM and NAND Flash to Account for 68% of Major CSP CapEx in 2027」, 2026-08-25", "url": "https://www.trendforce.com/presscenter/news/20260825-13198.html", "trust": "높음" },
+    { "no": 4, "label": "TrendForce 보도자료, 「Global DRAM Industry Revenue Rises 24.5% QoQ in 3Q26」, 2026-12-01", "url": "https://www.trendforce.com/presscenter/news/20261201-13333.html", "trust": "높음" },
+    { "no": 5, "label": "TechFlow(KuCoin 게재), 「Morgan Stanley Report: Traditional Server Revenue Up 87%, Storage in Early Cycle」, 2026-09-22 (모건스탠리 2026-09-21 보고서 요약)", "url": "https://www.kucoin.com/news/flash/morgan-stanley-report-traditional-server-revenue-up-87-storage-in-early-cycle", "trust": "낮음" },
+    { "no": 6, "label": "TrendForce News, 「Google Says Memory Tops 75% of Server BOM」, 2026-09-02", "url": "https://www.trendforce.com/news/2026/09/02/news-google-says-memory-tops-75-of-server-bom-tpu-software-dual-strategy-targets-memory-wall", "trust": "중간" },
+    { "no": 7, "label": "머니투데이 최지은, 「AI 투자 늘자 eSSD도 '불티'…삼성·SK하이닉스 주도권 경쟁 가속」, 2026-09-22", "url": "https://www.mt.co.kr/article/2026092213161695154", "trust": "중간" },
+    { "no": 8, "label": "메리츠증권 양승수, 「MLB 업황 점검: ABF 기판과 다른 사이클을 예상하는 배경」, 2025-08-29 (그림5, p.4)", "url": "http://home.imeritz.com/include/resource/research/WorkFlow/20250829072625163K_02.pdf", "trust": "높음" }
+  ],
+  "notUsed": [
+    "SemiAnalysis 「AI Server Cost Analysis – Memory Is The Biggest Loser」(2023)의 부품별 표는 유료 영역이라 쓰지 않았다. 공개 본문은 메모리 1TB 서버에서 메모리가 약 40%, 낸드가 14.7%라고만 적었다.",
+    "SHI가 인용한 가트너 수치(서버 원가 중 메모리 2015년 39% → 2026년 59%)는 페이지 접속이 거부되어 쓰지 않았다.",
+    "DDR5 모듈의 RCD·PMIC 공급사(몬타지, 르네사스, 램버스) 점유율은 유료 보고서에만 있어 쓰지 않았다."
+  ]
+}

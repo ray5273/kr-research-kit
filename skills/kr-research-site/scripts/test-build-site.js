@@ -724,6 +724,16 @@ const rackHtml = read("value-chain/robot/index.html");
 assert(rackHtml.includes('<svg class="vc-drawing"') && rackHtml.includes("GB200 NVL72 랙 부품 그림"));
 assert(rackHtml.includes('class="vc-region" data-part="gpu" href="#vc-gpu"') && rackHtml.includes('class="vc-region" data-part="cooling" href="#vc-cooling"'));
 assert(rackHtml.includes('class="vc-badge" data-part="cooling"') && !rackHtml.includes('data-part="switch"'));
+// `related` links another chain; an unknown slug fails the build.
+write("site/value-chains/rack.json", JSON.stringify({ ...chain, slug: "rack", related: [{ slug: "robot", label: "로봇" }] }));
+git("add", "-A");
+build();
+assert(read("value-chain/rack/index.html").includes('<p class="vc-related">함께 보기: <a href="/value-chain/robot/">로봇</a></p>'));
+write("site/value-chains/rack.json", JSON.stringify({ ...chain, slug: "rack", related: [{ slug: "toaster", label: "토스터" }] }));
+git("add", "-A");
+assert.throws(() => build(), /related points to unknown value chain: toaster/);
+fs.rmSync(path.join(root, "site/value-chains/rack.json"));
+git("add", "-A");
 // Two figures: both drawings are in the HTML, a drill button opens the second, a
 // shapeless part lives as a chip, bars stack, and a company links to an article.
 const ev = {

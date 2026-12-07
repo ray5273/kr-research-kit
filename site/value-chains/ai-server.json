@@ -1,0 +1,275 @@
+{
+  "slug": "ai-server",
+  "drawing": "gb200-rack",
+  "title": "AI 서버(GB200 NVL72) 원가와 부품 밸류체인",
+  "headline": "GB200 랙 값의 90% 이상은 엔비디아 칩이다",
+  "summary": "증권사·조사기관 자료 13건을 대조해 엔비디아 GB200 NVL72 랙의 부품별 원가 비중과 부품마다 납품하는 한국·해외 기업을 한 장으로 정리했다.",
+  "asOf": "2026-12-07",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "related": [
+    { "slug": "cpu-server", "label": "일반 CPU 서버" },
+    { "slug": "storage-server", "label": "스토리지 서버" }
+  ],
+  "lead": [
+    "GB200 NVL72 랙 하나의 값은 대부분 엔비디아 칩이다. HSBC는 랙 원가 274만 달러 가운데 GPU를 92%로 봤다 [1]. 2026년 GB300 발주서를 본 Wing VC는 NVLink까지 넣은 엔비디아 몫을 92% 이상으로 계산했다. 전원, 냉각, 케이블, 철제 랙과 조립을 모두 합쳐도 8%가 안 된다 [11].",
+    "그래서 부품 업체의 기회는 랙 값에서 차지하는 비중보다 물량과 세대 교체에서 나온다. HBM은 B200 제조원가의 약 45%를 차지한다 [10]. 전원과 냉각은 랙 전력이 오르면서 세대마다 커진다 [2][11]. 같은 방식으로 그린 일반 CPU 서버와 스토리지 서버는 원가 구조가 전혀 다르다."
+  ],
+  "keyFacts": [
+    { "label": "GPU 비중", "value": "92%", "note": "HSBC NVL72 원가 추정 274만 달러 중 [1]" },
+    { "label": "엔비디아 외 부품", "value": "8% 미만", "note": "GB300 발주서 기준, 전원·냉각·케이블·조립 합계 [11]" },
+    { "label": "B200 원가 중 HBM", "value": "약 45%", "note": "Epoch AI 추정 재인용 [10]" },
+    { "label": "랙 전원 원가", "value": "3.5만~4만 달러", "note": "GB200 AC-DC 전원, KGI [2]" }
+  ],
+  "shareBar": {
+    "title": "GB200 NVL72 랙 원가 비중 (HSBC 2024년 5월 추정, 합계 274만 달러)",
+    "source": "[1] HSBC Exhibit 3 (엔비디아 칩은 판매가 기준)",
+    "segments": [
+      { "part": "gpu", "label": "GPU 72개", "share": 92 },
+      { "part": "cooling", "label": "냉각", "share": 2.6 },
+      { "part": "switch", "label": "NVLink 스위치 칩", "share": 2.5 },
+      { "part": "cpu", "label": "Grace CPU", "share": 1.3 },
+      { "part": "power", "label": "전원", "share": 1.1 },
+      { "part": "rack", "label": "기타", "share": 0.6 }
+    ]
+  },
+  "parts": [
+    {
+      "id": "gpu",
+      "no": 1,
+      "name": "GPU (B200 + HBM3e)",
+      "where": "컴퓨트 트레이 (트레이당 GB200 슈퍼칩 2개)",
+      "role": "랙 하나에 B200 GPU 72개가 들어간다. GPU 하나는 로직 다이 2개와 HBM3e 8스택(192GB)을 CoWoS-L로 묶은 패키지다 [10]. 슈퍼칩 하나에는 HBM3e 384GB가 붙는다 [7].",
+      "share": "약 92% (HBM 포함)",
+      "shareNote": "HSBC 2024년 추정, GPU 72개 252만 달러 [1]. 2026년 GB300 발주서 기준으로는 GPU 모듈만 약 340만 달러다 [11].",
+      "prices": [
+        ["B200 판매가", "약 4만 달러 (Epoch AI 추정) [10]"],
+        ["B200 제조원가", "약 6,400달러 (Epoch AI 추정) [10]"],
+        ["GB200 슈퍼칩 ASP", "6만~7만 달러, GPU 2개 + CPU 1개 (HSBC 추정) [1]"]
+      ],
+      "count": "랙당 GPU 72개, 슈퍼칩 36개 [7].",
+      "point": "제조원가로 보면 HBM이 B200 원가의 약 45%로 가장 크다 [10]. 하지만 제조원가는 판매가의 약 16%뿐이라서, 랙 값 대부분은 엔비디아의 마진이다 [10].",
+      "kr": [
+        { "name": "SK하이닉스", "ticker": "000660", "what": "HBM. 대신증권은 2026년 엔비디아 HBM3E 물량의 71%, HBM4의 55%를 SK하이닉스로 추정 [8]. J.P.모건은 2023년 엔비디아의 유일한 HBM 공급사로 적었다 [12]" },
+        { "name": "삼성전자", "ticker": "005930", "what": "HBM. 대신증권 추정 엔비디아 HBM4 물량 점유율 28% [8]" }
+      ],
+      "global": [
+        { "name": "TSMC", "country": "대만", "what": "로직 다이(4NP 공정)와 CoWoS 패키징 [10][12]" },
+        { "name": "마이크론", "country": "미국", "what": "HBM. 대신증권 추정 엔비디아 HBM4 물량 점유율 17% [8]" }
+      ]
+    },
+    {
+      "id": "cpu",
+      "no": 2,
+      "name": "Grace CPU + LPDDR5X",
+      "where": "컴퓨트 트레이 (슈퍼칩마다 1개)",
+      "role": "Arm 기반 72코어 CPU로, NVLink-C2C로 GPU 2개와 묶여 슈퍼칩이 된다. 슈퍼칩마다 LPDDR5X 480GB가 붙는다 [7].",
+      "share": "약 1.3%",
+      "shareNote": "HSBC 2024년 추정, CPU 36개 3.6만 달러 [1]. LPDDR5X 메모리 값은 이 추정에 따로 나오지 않는다.",
+      "count": "랙당 36개 [7].",
+      "point": "GPU에 비하면 CPU 몫은 작다. 랙 원가는 GPU 수와 HBM 용량으로 정해진다 [1][10].",
+      "kr": [],
+      "krNote": "검토한 자료에서 Grace용 LPDDR5X 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "엔비디아", "country": "미국", "what": "Grace CPU 설계·판매 [7]" }
+      ]
+    },
+    {
+      "id": "switch",
+      "no": 3,
+      "name": "NVLink 스위치 트레이",
+      "where": "랙 가운데 9단",
+      "role": "GPU 72개를 하나처럼 묶는 스위치다. 트레이마다 NVLink 스위치 칩 2개가 들어가, GPU마다 양방향 1.8TB/s를 준다 [7].",
+      "share": "약 2.5%",
+      "shareNote": "HSBC 2024년 추정, NVLink 칩 6.75만 달러 [1].",
+      "count": "랙당 트레이 9개, 스위치 칩 18개 [7].",
+      "point": "스위치 칩도 엔비디아가 직접 판다. 그래서 NVLink까지 넣으면 랙 값의 엔비디아 몫은 92%를 넘는다 [11].",
+      "kr": [
+        { "name": "이수페타시스", "ticker": "007660", "what": "NVLink 스위치용 기판 샘플 대응 중. 루빈부터 쓰일 다중적층 제품까지 샘플 진행 [4]" }
+      ],
+      "global": [
+        { "name": "엔비디아", "country": "미국", "what": "NVLink 스위치 ASIC 설계·판매 [7]" }
+      ]
+    },
+    {
+      "id": "cable",
+      "no": 4,
+      "name": "NVLink 구리 스파인",
+      "where": "랙 뒷면 (블라인드 메이트 백플레인)",
+      "role": "컴퓨트 트레이와 스위치 트레이는 랙 뒷면의 블라인드 메이트 백플레인에 꽂힌다. 이 백플레인에 3.2km가 넘는 구리 케이블이 들어간다 [7].",
+      "share": "자료에 별도 수치 없음",
+      "shareNote": "HSBC 추정에서는 기타 1.7만 달러에 섞여 있다 [1]. GB300 발주서 기준으로 전원·냉각·케이블·조립을 모두 합해도 8% 미만이다 [11].",
+      "count": "구리 케이블 3.2km 이상 [7].",
+      "point": "광 대신 구리를 쓴 이유는 전력이다. 광으로 연결했다면 랙 전력이 20kW 더 들었을 것이라고 한다 [7].",
+      "kr": [],
+      "krNote": "검토한 자료에서 NVL72 구리 스파인을 납품한다고 명시된 국내 기업은 없었다.",
+      "global": [],
+      "globalNote": "암페놀이 스파인 카트리지를 공급한다는 보도와 블로그가 있지만, 이번에 직접 읽은 1차 자료로는 확인하지 못했다."
+    },
+    {
+      "id": "network",
+      "no": 5,
+      "name": "NIC·DPU (랙 밖 네트워크)",
+      "where": "컴퓨트 트레이 앞면 · 랙 맨 위",
+      "role": "컴퓨트 트레이마다 ConnectX InfiniBand NIC 4개와 BlueField-3 DPU 1개가 들어가 다른 랙과 스토리지를 잇는다. 랙 맨 위에는 관리용 Spectrum 스위치 2대가 있다 [7].",
+      "share": "자료에 별도 수치 없음",
+      "shareNote": "HSBC 추정은 NIC를 따로 나누지 않았다 [1]. Silicon Analysts는 NVLink·InfiniBand 등 네트워킹을 제조원가 기준 8만 달러로 본다 [13].",
+      "count": "트레이당 NIC 4개 + DPU 1개 [7].",
+      "point": "랙 안은 NVLink 구리로, 랙 밖은 InfiniBand NIC로 연결된다 [7]. 이 NIC와 DPU도 엔비디아(옛 멜라녹스) 제품이다 [7][12].",
+      "kr": [],
+      "krNote": "검토한 자료에서 NVL72용 NIC나 광 트랜시버를 공급한다고 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "엔비디아", "country": "미국", "what": "ConnectX NIC, BlueField-3 DPU, Spectrum 스위치 [7]" }
+      ]
+    },
+    {
+      "id": "pcb",
+      "no": 6,
+      "name": "PCB·패키지 기판·CCL",
+      "where": "컴퓨트 트레이 메인보드 · GPU 패키지 아래",
+      "role": "GPU 패키지 기판은 칩을 보드에 잇고, 메인보드(MLB·HDI)는 칩과 커넥터를 잇는다. CCL은 PCB의 원판이다. B200 패키지 기판은 80×80mm로 H100(약 55×55mm)의 두 배가 넘는다 [5].",
+      "share": "칩당 PCB 약 350달러",
+      "shareNote": "메리츠 표의 GB200 단일 칩 PCB 가격 [3]. 랙 원가 대비 비중은 자료에 없다.",
+      "prices": [
+        ["GB200 PCB 사양", "22층 HDI (M8+M4), 26층 PTH (M8) [3]"],
+        ["B200 PCB", "24층 PTH (M8), 칩당 280달러 [3]"],
+        ["B200 패키지 기판 면적", "6,400mm² (H100 약 3,025mm²) [5]"]
+      ],
+      "point": "AI용 고다층 기판은 다중적층 구조로 같은 층수라도 공정이 2~3배 늘어, 메리츠는 공급 부족이 이어질 것으로 본다 [3]. 다만 이수페타시스는 HDI 공급망 진입에 실패해 NVL72 랙용 제품을 공급하지 못했다 [4].",
+      "kr": [
+        { "name": "두산", "ticker": "000150", "what": "CCL. 엔비디아 B200·GB200 PCB의 CCL 공급사로 표기 [3]" },
+        { "name": "이수페타시스", "ticker": "007660", "what": "고다층 MLB. B200 PCB 공급사로 표기 [3]. NVL72 랙용 HDI는 진입 실패, OAM HDI 샘플 진행 [4]" }
+      ],
+      "global": [
+        { "name": "유니마이크론", "country": "대만", "what": "GB200 PCB [3]. AI 칩 패키지 기판 2차 공급사 [12]" },
+        { "name": "빅토리자이언트", "country": "중국", "what": "GB200 PCB [3]" },
+        { "name": "TTM", "country": "미국", "what": "B200 PCB [3]" },
+        { "name": "WUS", "country": "중국", "what": "B200 PCB [3]" },
+        { "name": "EMC", "country": "대만", "what": "CCL [3]" }
+      ]
+    },
+    {
+      "id": "power",
+      "no": 7,
+      "name": "전원 선반·버스바",
+      "where": "랙 위 3단 · 아래 3단, 뒷면 버스바",
+      "role": "교류를 직류로 바꿔 랙 뒷면의 DC 버스바로 보낸다 [7]. GB200 랙은 33kW 전원 선반 6개를 쓰고, 선반마다 5.5kW PSU 6개가 들어간다 [2].",
+      "share": "약 1.1%",
+      "shareNote": "HSBC 2024년 추정 3만 달러 [1]. KGI는 GB200 AC-DC 전원 원가를 3.5만~4만 달러로 본다 [2].",
+      "prices": [
+        ["랙당 AC-DC 전원 원가", "GB200 3.5만~4만 · GB300 6만~7만 · VR200 15만 달러 이상 (KGI 추정) [2]"]
+      ],
+      "count": "33kW 선반 6개, 5.5kW PSU 36개 [2].",
+      "point": "랙 전력은 GB200 120kW, GB300 136kW, 루빈 250kW로 오른다 [2]. 그래서 전원 원가가 세대마다 커지고, 2027년에는 800V 직류 구조로 넘어간다 [2].",
+      "kr": [],
+      "krNote": "검토한 자료에서 NVL72 전원 선반을 공급한다고 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "델타 일렉트로닉스", "country": "대만", "what": "블랙웰 AI 서버 PSU 점유율 약 70% (KGI 추정) [2]" },
+        { "name": "라이트온", "country": "대만", "what": "ASIC 서버를 빠르게 늘리는 미국 CSP의 주요 PSU 공급사 [2]" },
+        { "name": "플렉스", "country": "미국", "what": "수직계열화한 신규 PSU 공급사 [2]" }
+      ]
+    },
+    {
+      "id": "cooling",
+      "no": 8,
+      "name": "액체 냉각 (콜드플레이트·매니폴드·CDU)",
+      "where": "칩 위 콜드플레이트 · 랙 옆 매니폴드",
+      "role": "GB200 NVL72는 랙당 약 140kW의 열을 내서 액체 냉각이 필수다 [6]. 칩 위 콜드플레이트로 냉각수를 돌리고, 매니폴드가 트레이마다 물을 나누며, CDU가 냉각수를 식힌다 [6]. 냉각수는 25°C로 들어와 20°C 더 뜨거워져 나간다 [7].",
+      "share": "약 2.6%",
+      "shareNote": "HSBC 2024년 추정 7만 달러 [1]. 모건스탠리는 랙 안 냉각 부품을 GB200 4.2만 달러, GB300 5만 달러로 본다 (Wing VC 재인용) [11].",
+      "point": "누수를 막는 퀵 디스커넥트(QD)는 2024년 기준 해외 업체가 주로 공급했고, 대만 LOTES와 Fositek이 검증 단계였다 [6].",
+      "kr": [],
+      "krNote": "검토한 자료에서 NVL72 냉각 부품 공급사로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "AVC (아시아바이탈컴포넌츠)", "country": "대만", "what": "콜드플레이트 [6]" },
+        { "name": "쿨러마스터", "country": "대만", "what": "콜드플레이트·매니폴드 [6]" },
+        { "name": "오라스(Auras)", "country": "대만", "what": "매니폴드 [6]" },
+        { "name": "버티브", "country": "미국", "what": "CDU [6]" },
+        { "name": "델타 일렉트로닉스", "country": "대만", "what": "CDU [6]" },
+        { "name": "파커 하니핀", "country": "미국", "what": "퀵 디스커넥트 [6]" },
+        { "name": "스토브리", "country": "스위스", "what": "퀵 디스커넥트 [6]" }
+      ]
+    },
+    {
+      "id": "rack",
+      "no": 9,
+      "name": "랙·섀시·ODM 조립",
+      "where": "랙 프레임 전체",
+      "role": "엔비디아 설계에 따라 ODM이 트레이를 만들고 랙 단위로 조립·시험해 출하한다. 완성 랙 무게는 약 1.36톤이다 [7].",
+      "share": "약 0.6% (기타)",
+      "shareNote": "HSBC 추정의 기타 1.7만 달러 [1]. GB300 발주서 기준으로는 전원 선반·버스바·콜드플레이트·철제·케이블·조립을 모두 합해 8% 미만이다 [11].",
+      "point": "엔비디아 몫이 92%를 넘어서, 나머지 부품·조립 업체는 8% 안에서 나눠 갖는다 [11].",
+      "kr": [],
+      "krNote": "검토한 자료에서 NVL72 랙 조립 ODM으로 명시된 국내 기업은 없었다.",
+      "global": [
+        { "name": "폭스콘(FII)", "country": "대만", "what": "GPU 서버·모듈 ODM (2023년 기준) [12]" },
+        { "name": "콴타", "country": "대만", "what": "GPU 서버 ODM, 마이크로소프트 AI 서버 핵심 공급사 (2023년 기준) [12]" },
+        { "name": "위스트론", "country": "대만", "what": "GPU 서버·모듈 ODM (2023년 기준) [12]" },
+        { "name": "위윈", "country": "대만", "what": "GPU 서버 ODM (2023년 기준) [12]" },
+        { "name": "인벤텍", "country": "대만", "what": "GPU 서버 메인보드 ODM (2023년 기준) [12]" }
+      ]
+    }
+  ],
+  "costTable": {
+    "title": "자료별 GB200 랙 원가 비교",
+    "intro": "판매가 기준으로 보면 엔비디아 몫이 90%를 넘고, 제조원가 기준으로 보면 랙 값이 판매가의 4분의 1 수준으로 줄어든다.",
+    "headers": ["자료", "기준", "합계", "엔비디아 칩", "나머지"],
+    "rows": [
+      ["HSBC [1]", "GB200 NVL72, 2024년 5월 추정 (칩은 판매가)", "274만 달러", "GPU 92%, NVLink 2.5%, CPU 1.3%", "냉각 2.6%, 전원 1.1%, 기타 0.6%"],
+      ["Silicon Analysts [13]", "GB200 NVL72 제조원가 (마진 제외)", "약 72.6만 달러", "GPU 48.6만 달러", "네트워킹 8만, 전원·냉각 12만, 메모리·스토리지·섀시 6.5만 달러"],
+      ["Wing VC [11]", "GB300 NVL72 발주서, 2026년 8월", "500만 달러 미만", "컴퓨트 트레이 약 87%, NVLink 포함 92% 이상", "전원·냉각·케이블·조립 합계 8% 미만"]
+    ],
+    "note": "Silicon Analysts는 항목 합계(75.1만 달러)와 총액(72.6만 달러)이 맞지 않는다. 같은 자료는 판매가를 약 310만 달러로 본다 [13]."
+  },
+  "priceTable": {
+    "title": "B200 한 개의 제조원가",
+    "intro": "엔비디아는 제조원가를 공개하지 않는다. 아래는 Epoch AI 추정을 옮긴 것이다 [10].",
+    "headers": ["항목", "금액 (달러)", "비중", "내용"],
+    "rows": [
+      ["HBM3e", "약 2,900", "약 45%", "192GB, 8스택"],
+      ["CoWoS-L 패키징", "약 1,100", "약 17%", "로직 다이 2개와 HBM 8스택을 잇는 인터포저"],
+      ["패키징 수율 손실", "약 1,000", "약 16%", "패키징 불량분 배분"],
+      ["로직 다이 2개", "약 900", "약 14%", "TSMC 4NP, 다이당 약 800mm²"],
+      ["기판·전원·테스트", "약 480", "약 8%", "패키지 기판, 전원 부품, 최종 테스트"],
+      ["합계", "약 6,400", "100%", "판매가 약 4만 달러의 16%"]
+    ],
+    "source": "[10] VLSI Korea (Epoch AI 추정 재인용)"
+  },
+  "assemblers": {
+    "title": "생산·검사 장비와 조립",
+    "intro": "부품 밖에서는 HBM을 쌓는 장비, 칩을 검사하는 소켓, 파운드리와 서버 ODM이 밸류체인을 잇는다.",
+    "groups": [
+      { "label": "HBM 적층 장비 (한국)", "items": "한미반도체(042700) TC본더. SK하이닉스와 96.5억 원 공급계약(2026.1), 2025년 12월 글로벌 TC본더 점유율 71.2% (테크인사이츠 집계) [9]. 한화세미텍도 SK하이닉스에서 비슷한 규모를 수주했고, 세메스 점유율은 13.1% [9]" },
+      { "label": "테스트 소켓 (한국)", "items": "ISC(095340) 실리콘 러버 소켓. SK증권은 블랙웰에 이어 루빈에서 실리콘 러버 소켓의 양산 채용이 늘어나는 것으로 추정 [5]" },
+      { "label": "파운드리·패키징 (해외)", "items": "TSMC: 로직 다이와 CoWoS [10][12]" },
+      { "label": "서버 ODM (해외)", "items": "폭스콘(FII), 콴타, 위스트론, 위윈, 인벤텍 (2023년 기준) [12]" }
+    ]
+  },
+  "forecast": [
+    "랙 전력은 GB200 120kW에서 GB300 136kW, 루빈 250kW, 루빈 울트라 600kW로 오른다. KGI는 랙당 AC-DC 전원 원가가 GB200 3.5만~4만 달러에서 VR200 15만 달러 이상으로 늘 것으로 본다 [2].",
+    "모건스탠리 추정으로 랙 안 냉각 부품은 세대마다 약 20%씩 늘어 GB200 4.2만, GB300 5만, 베라 루빈 약 5.6만 달러가 된다 (Wing VC 재인용) [11].",
+    "TrendForce는 AI 데이터센터의 액체 냉각 채택률이 2024년 약 10%에서 2025년 20% 이상으로 오를 것으로 봤다 [6]."
+  ],
+  "sources": [
+    { "no": 1, "label": "HSBC Frank Lee, Nvidia (NVDA US) 기업 리포트, 2024-05-10 (Exhibit 3, p.4) · 제3자 공개 사본", "url": "https://reportify-1252068037.cos.ap-beijing.myqcloud.com/media/production/s_2cd13646_2cd13646524e3975e0f5adfb400b2117.pdf", "trust": "중간" },
+    { "no": 2, "label": "KGI, 「Powering the AI beast – 800V HVDC roadmap」, 2025-07-01 (p.1)", "url": "https://www.kgi.com.hk/en/-/media/files/kgishk/research-reports/tw-reports/power-supply-industry_01072025.pdf", "trust": "높음" },
+    { "no": 3, "label": "메리츠증권 양승수, 「MLB 업황 점검: ABF 기판과 다른 사이클을 예상하는 배경」, 2025-08-29 (표2, p.8)", "url": "http://home.imeritz.com/include/resource/research/WorkFlow/20250829072625163K_02.pdf", "trust": "높음" },
+    { "no": 4, "label": "메리츠증권 양승수·우서현, 「이수페타시스: NDR 후기: TPU 사이클의 유일한 선택지」, 2025-11-20 (p.2)", "url": "https://file.alphasquare.co.kr/media/pdfs/company-report/%EB%A9%94%EB%A6%AC%EC%B8%A020251120%EC%9D%B4%EC%88%98%ED%8E%98%ED%83%80%EC%8B%9C%EC%8A%A4.pdf", "trust": "높음" },
+    { "no": 5, "label": "SK증권 박형우 외, 「기판 싸이클 분석」, 2026-01-19 (p.15·26)", "url": "https://www.sks.co.kr/data1/research/qna_file/20260119195107762_0_ko.pdf", "trust": "높음" },
+    { "no": 6, "label": "TrendForce 보도자료, 「NVIDIA Blackwell Platform and ASIC Chip Upgrades to Boost Liquid Cooling Penetration to Over 20% in 2025」, 2024-09-23", "url": "https://www.trendforce.com/presscenter/news/20240923-12310.html", "trust": "높음" },
+    { "no": 7, "label": "The Register Tobias Mann, 「One rack. 120kW of compute. Taking a closer look at Nvidia's DGX GB200 NVL72 beast」, 2024-03-21", "url": "https://www.theregister.com/on-prem/2024/03/21/a-closer-look-at-nvidias-120kw-dgx-gb200-nvl72-rack-system/912087", "trust": "중간" },
+    { "no": 8, "label": "뉴데일리 이나리, 「엔비디아 공급망이 HBM 승부 갈랐다」, 2026-03-30 (대신증권 류형근 추정 인용)", "url": "https://biz.newdaily.co.kr/site/data/html/2026/03/30/2026033000155.html", "trust": "중간" },
+    { "no": 9, "label": "머니투데이 최지은, 「HBM4 16단까지 'TC본더'로…차세대 장비 시장도 '격전' 예고」, 2026-01-18 (테크인사이츠 집계 인용)", "url": "https://www.mt.co.kr/industry/2026/01/18/2026011610390474790", "trust": "중간" },
+    { "no": 10, "label": "VLSI Korea, 「Inside the B200: a $6,400 Build Cost, $2,900 of HBM and a $900 Logic Die」, 2026-12-07 (Epoch AI 추정 인용)", "url": "https://www.vlsi.kr/en/b200-gpu-cost-breakdown-en/", "trust": "중간" },
+    { "no": 11, "label": "Wing VC Chris Zeoli, 「How Much Does an NVIDIA NVL72 Cost?」, 2026-08 (GB300 발주서 기반, 모건스탠리 냉각 추정 인용)", "url": "https://www.wing.vc/content/how-much-does-an-nvidia-nvl72-cost", "trust": "중간" },
+    { "no": 12, "label": "J.P. Morgan Albert Hung 외, 「AI Servers: Deconstructing the BoM and understanding potential upside for Asia Tech hardware」, 2023-04-16 (Table 1) · 공개 사본", "url": "https://www.slideshare.net/slideshow/server-industry-report/259157097", "trust": "중간" },
+    { "no": 13, "label": "Silicon Analysts, 「AI Server System BOM & Rack Cost」, 2026-03 기준 (GB200 NVL72 항목)", "url": "https://siliconanalysts.com/market-data/ai-server-system-bom", "trust": "중간" }
+  ],
+  "notUsed": [
+    "SemiAnalysis 「GB200 Hardware Architecture - Component Supply Chain & BOM」과 「AI Server Cost Analysis」의 부품별 표는 유료 구독 영역이라 쓰지 않았다.",
+    "웰스파고의 GB300·베라 루빈 NVL72 원가 비교는 X(트위터) 게시물로만 확인돼 숫자를 쓰지 않았다.",
+    "Tom's Hardware의 GB300 냉각 원가 기사는 본문을 읽지 못해, 같은 모건스탠리 수치는 Wing VC의 재인용 [11]으로만 반영했다.",
+    "SSRN 논문 「Tracing Value Added in the AI Hardware Supply Chain: An Analysis of the NVIDIA GB200 NVL72 Server Rack」은 접속이 거부되어 쓰지 않았다.",
+    "NVL72 구리 스파인의 암페놀 공급설은 블로그와 2차 요약에서만 보여 기업 목록에 넣지 않았다."
+  ]
+}
