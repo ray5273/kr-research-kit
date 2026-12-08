@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.48] - 2026-12-08
+
+### Commits
+
+- Add Claude 5 training cost sensitivity analysis ([05bf46c](https://github.com/ray5273/kr-research-kit/commit/05bf46cf53b8264c08dd123d6e48f87f0f8e139f))
+
 ## [0.4.47] - 2026-12-08
 
 ### Commits
