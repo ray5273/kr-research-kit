@@ -693,6 +693,7 @@ const chain = {
     { id: "rotary", no: 1, name: "회전 관절", where: "어깨", role: "<b>회전</b>", share: "60%", shareNote: "추정 [1]", point: "병목", kr: [{ name: "가나", ticker: "000001", what: "감속기 [1]" }], global: [] },
     { id: "hand", no: 2, name: "손", where: "손", role: "쥔다", share: "40%", shareNote: "추정 [1]", point: "병목", kr: [], global: [{ name: "Acme", country: "미국", what: "모터" }] },
   ],
+  robots: { title: "로봇별 부품 공급망", lines: [{ id: "optimus", tab: "옵티머스", label: "테슬라 옵티머스", rows: [{ part: "hand", who: "Acme: 모터 [1]", status: "공급 중" }] }] },
   sources: [{ no: 1, label: "보고서", url: "https://example.com/r.pdf", trust: "높음" }],
 };
 write("site/value-chains/robot.json", JSON.stringify(chain));
@@ -711,6 +712,9 @@ assert(chainHtml.includes('<section class="vc-history vc-history-cases"><h2>연�
 assert(chainHtml.includes('<section class="vc-history"><h2>부품별 연도 자료 대조</h2>'));
 assert(chainHtml.includes('2025년 원가 모델 <a class="vc-cite" href="#vc-src-1">[1]</a>'));
 assert(chainHtml.includes('50% <a class="vc-cite" href="#vc-src-1">[1]</a>'));
+assert(chainHtml.includes('<button type="button" role="tab" data-robot="optimus">옵티머스</button>'));
+assert(chainHtml.includes('<div class="vc-robot" data-robot="optimus" role="tabpanel"><h3>테슬라 옵티머스</h3>'));
+assert(chainHtml.includes('<tr><td><a href="#vc-hand">손</a></td><td>Acme: 모터 <a class="vc-cite" href="#vc-src-1">[1]</a></td><td>공급 중</td></tr>'));
 const storageDrawing = require('./value-chain').DRAWINGS['storage-server'];
 const rectCount = shapes => (shapes.match(/<rect\b/g) || []).length;
 assert.equal(rectCount(storageDrawing.shapes.hdd), 60, 'Pod 6.0 has 60 HDDs');
@@ -727,6 +731,7 @@ git("add", "-A");
 assert.throws(() => build(), /citation \[2\] has no numbered source/);
 for (const [bad, error] of [
   [{ ...chain, drawing: "toaster" }, /unknown drawing: toaster/],
+  [{ ...chain, robots: { ...chain.robots, lines: [{ ...chain.robots.lines[0], rows: [{ part: "gpu", who: "x", status: "y" }] }] } }, /robot optimus points to unknown part: gpu/],
   [{ ...chain, parts: [...chain.parts, { ...chain.parts[1], id: "gpu", no: 3 }] }, /drawing humanoid has no region for part: gpu/],
   [{ ...chain, shareBar: { ...chain.shareBar, segments: Array.from({ length: 9 }, () => chain.shareBar.segments[0]) } }, /share bar has 9 segments/],
 ]) {
@@ -735,7 +740,7 @@ for (const [bad, error] of [
   assert.throws(() => build(), error);
 }
 // A server drawing renders its own regions and badges.
-write("site/value-chains/robot.json", JSON.stringify({ ...chain, drawing: "gb200-rack", shareBar: { ...chain.shareBar, segments: [{ part: "gpu", label: "GPU", share: 100 }] }, parts: [{ ...chain.parts[0], id: "gpu" }, { ...chain.parts[1], id: "cooling" }] }));
+write("site/value-chains/robot.json", JSON.stringify({ ...chain, robots: undefined, drawing: "gb200-rack", shareBar: { ...chain.shareBar, segments: [{ part: "gpu", label: "GPU", share: 100 }] }, parts: [{ ...chain.parts[0], id: "gpu" }, { ...chain.parts[1], id: "cooling" }] }));
 git("add", "-A");
 build();
 const rackHtml = read("value-chain/robot/index.html");
@@ -755,7 +760,7 @@ git("add", "-A");
 // Two figures: both drawings are in the HTML, a drill button opens the second, a
 // shapeless part lives as a chip, bars stack, and a company links to an article.
 const ev = {
-  ...chain, drawing: undefined, shareBar: undefined,
+  ...chain, robots: undefined, drawing: undefined, shareBar: undefined,
   figures: [{ id: "car", drawing: "ev-car", label: "차량" }, { id: "cell", drawing: "ev-cell", label: "배터리 셀" }],
   shareBars: [{ title: "차 원가", source: "[1]", segments: [{ part: "battery", label: "배터리", share: 100 }] }, { title: "셀 원가", source: "[1]", segments: [{ part: "cathode", label: "양극재", share: 60 }, { part: "lithium", label: "리튬", share: 40 }] }],
   parts: [
