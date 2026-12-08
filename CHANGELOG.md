@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.47] - 2026-12-08
+
+### Commits
+
+- Add reported Claude 3 and Claude 5 cost evidence ([100a0b2](https://github.com/ray5273/kr-research-kit/commit/100a0b22573aabc3051520843b61561441dd5afb))
+
 ## [0.4.46] - 2026-12-08
 
 ### Commits
