@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.46] - 2026-12-08
+
+### Commits
+
+- Add the Samsung and Hyundai supplier camps to the humanoid value chain ([b9a61cb](https://github.com/ray5273/kr-research-kit/commit/b9a61cb77e2c41c83f0ac7f809e8aea4ae4274af))
+- Split the humanoid suppliers by robot maker ([e15cd52](https://github.com/ray5273/kr-research-kit/commit/e15cd52e42955af8f0d1a741c61ee2598b8883f4))
+- Merge branch 'feat/humanoid-supply-camps' ([d23c24c](https://github.com/ray5273/kr-research-kit/commit/d23c24ca8b9e61ec0140eabc39505d22b5e43d06))
+
 ## [0.4.45] - 2026-12-07
 
 ### Commits
