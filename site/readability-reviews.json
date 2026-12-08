@@ -221,10 +221,10 @@
       "notes": "Editorial source audit:56 paragraphs,max142characters,no findings. Real Chrome inspected at390px and1440px in light/dark modes: title, summary, header figures and mobile financial table readable; document width fits viewport; sources resolve and citation navigation works. Screenshots stored .tmp/korea-zinc-full/publish-*.png. Original figures, source dates, stance and distinctions between commitment/final loan and application/ruling preserved."
     },
     "us/anthropic-revenue-costs": {
-      "hash": "de68e7d8edaa6c23562a76a4bdea45263c711526c8cecb71922a1bd476c476be",
+      "hash": "bd0c93ec93b7fffb8b32a76e089fad0241a2af0200e1659fd91ccc538f09fde8",
       "reviewedOn": "2026-12-08",
       "mode": "browser",
-      "notes": "Reviewed the TIME interview, Claude 5 release pricing, The Information forecast, CFO declaration, and Bloomberg capacity figures for period, scope, and attribution. In Chromium at 390 and 1440 px confirmed the dated update, readable training graph and financial chart, both full tables, 71 citations resolving to 20 sources, and plain/HTML summary copy with the answer, first table, and canonical URL. The source audit found zero findings in 46 paragraphs (max 182 characters)."
+      "notes": "Reviewed Korean paragraph length, section placement, emphasis, financial units, scenario assumptions, and SEC and Epoch references. Chromium at 390px and 1440px confirmed page fit, all three tables, scenario values, light and dark layout, two PNG charts, 80 citations to 22 sources, and both clipboard summary formats. The audit found zero findings across 51 paragraphs with a maximum length of 182 characters."
     }
   }
 }
