@@ -79,6 +79,12 @@ function validateChain(chain, file, articleSlugs) {
     if (segments.length > 8) fail(`share bar has ${segments.length} segments; at most 8 (colors vc-c0..vc-c7)`);
     for (const segment of segments) if (!ids.has(segment.part)) fail(`share bar points to unknown part: ${segment.part}`);
   }
+  const robotIds = new Set();
+  for (const line of chain.robots?.lines || []) {
+    if (!SLUG_RX.test(line.id || "") || robotIds.has(line.id)) fail(`bad or duplicate robot id: ${line.id}`);
+    robotIds.add(line.id);
+    for (const row of line.rows || []) if (!ids.has(row.part)) fail(`robot ${line.id} points to unknown part: ${row.part}`);
+  }
   const sources = new Set((chain.sources || []).map(source => source.no));
   for (const n of citedNumbers({ ...chain, sources: [] })) if (!sources.has(n)) fail(`citation [${n}] has no numbered source`);
 }
@@ -320,6 +326,25 @@ function shareBarHtml(chain, bar) {
   return `<figure class="vc-bar"><figcaption>${escapeHtml(bar.title)}</figcaption><div class="vc-bar-track">${segments}</div><ul class="vc-legend">${legend}</ul><p class="vc-src">자료: ${citeHtml(bar.source)}</p></figure>`;
 }
 
+// Suppliers per robot maker: tabs when JavaScript runs, stacked panels without it.
+function robotsHtml(chain) {
+  const robots = chain.robots;
+  if (!robots?.lines?.length) return "";
+  const parts = new Map(chain.parts.map(part => [part.id, part]));
+  const tabs = `<div class="vc-rtabs" role="tablist">${robots.lines.map(line => `<button type="button" role="tab" data-robot="${line.id}">${escapeHtml(line.tab || line.label)}</button>`).join("")}</div>`;
+  const panels = robots.lines.map(line => {
+    // Consecutive rows for one part share a single part cell.
+    const rows = line.rows.map((row, index) => {
+      if (index && line.rows[index - 1].part === row.part) return `<tr><td>${citeHtml(row.who)}</td><td>${citeHtml(row.status)}</td></tr>`;
+      let span = 1;
+      while (line.rows[index + span]?.part === row.part) span += 1;
+      return `<tr><td${span > 1 ? ` rowspan="${span}"` : ""}><a href="#vc-${row.part}">${escapeHtml(parts.get(row.part).name)}</a></td><td>${citeHtml(row.who)}</td><td>${citeHtml(row.status)}</td></tr>`;
+    }).join("\n");
+    return `<div class="vc-robot" data-robot="${line.id}" role="tabpanel"><h3>${escapeHtml(line.label)}</h3>${line.summary ? `<p>${citeHtml(line.summary)}</p>` : ""}<div class="table-scroll" role="region" aria-label="${escapeHtml(line.label)} 부품 공급사" tabindex="0"><table><thead><tr><th>부품</th><th>기업</th><th>확인 수준</th></tr></thead><tbody>\n${rows}\n</tbody></table></div></div>`;
+  }).join("\n");
+  return `<section class="vc-robots" id="vc-robots"><h2>${escapeHtml(robots.title)}</h2>${robots.intro ? `<p>${citeHtml(robots.intro)}</p>` : ""}${tabs}${panels}${robots.note ? `<p class="vc-src">${citeHtml(robots.note)}</p>` : ""}</section>`;
+}
+
 function sourcesHtml(chain) {
   const items = chain.sources.map(source => `<li id="vc-src-${source.no}"><span class="vc-src-no">[${source.no}]</span> <a href="${escapeHtml(source.url)}" rel="noopener" target="_blank">${escapeHtml(source.label)}</a> <span class="vc-trust">신뢰도 ${escapeHtml(source.trust)}</span></li>`).join("");
   const notUsed = chain.notUsed?.length ? `<h3>검토했지만 숫자를 쓰지 않은 자료</h3><ul>${chain.notUsed.map(text => `<li>${citeHtml(text)}</li>`).join("")}</ul>` : "";
@@ -345,6 +370,9 @@ show(panes[0].dataset.part);showHash();
 window.addEventListener('hashchange',showHash);
 window.addEventListener('popstate',showHash);
 root.querySelectorAll('.vc-tabs button').forEach(b=>b.addEventListener('click',()=>{const p=panes.find(x=>x.dataset.fig===b.dataset.fig);if(!p)return;history.replaceState(null,'','#vc-'+p.dataset.part);show(p.dataset.part);}));
+root.querySelectorAll('.vc-robots').forEach(sec=>{const bs=[...sec.querySelectorAll('.vc-rtabs button')],ps=[...sec.querySelectorAll('.vc-robot')];
+function pick(id){bs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.robot===id)));ps.forEach(p=>p.classList.toggle('on',p.dataset.robot===id));}
+bs.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.robot)));if(bs[0])pick(bs[0].dataset.robot);});
 })();</script>`;
 
 const VC_STYLE = `<style>
@@ -370,10 +398,10 @@ const VC_STYLE = `<style>
 .vc-badge circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.vc-badge text{fill:var(--bg);font:700 12px var(--sans);text-anchor:middle;pointer-events:none}.vc-badge{cursor:pointer;text-decoration:none}
 .vc-badge:focus-visible{outline:none}.vc-badge:focus-visible circle{fill:var(--accent);stroke:var(--ink);stroke-width:4}
 .vc-badge.is-on circle,.vc-badge.is-hover circle{fill:var(--accent)}
-.vc-tabs{display:none;gap:4px;margin:0 0 12px;padding:3px;background:var(--line);border-radius:999px}
-.vc.vc-js .vc-tabs{display:flex}
-.vc-tabs button{flex:1;border:0;background:none;border-radius:999px;padding:8px 12px;font:600 var(--fs-sm) var(--sans);color:var(--ink-2);cursor:pointer}
-.vc-tabs button[aria-selected="true"]{background:var(--bg);color:var(--accent-text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.vc-tabs,.vc-rtabs{display:none;gap:4px;margin:0 0 12px;padding:3px;background:var(--line);border-radius:999px}
+.vc.vc-js .vc-tabs,.vc.vc-js .vc-rtabs{display:flex}
+.vc-tabs button,.vc-rtabs button{flex:1;border:0;background:none;border-radius:999px;padding:8px 12px;font:600 var(--fs-sm) var(--sans);color:var(--ink-2);cursor:pointer}
+.vc-tabs button[aria-selected="true"],.vc-rtabs button[aria-selected="true"]{background:var(--bg);color:var(--accent-text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .vc-fig+.vc-fig{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 .vc-fig-label{font-weight:700;font-size:var(--fs-sm);margin:0 0 8px;color:var(--ink-2)}
 .vc.vc-js .vc-fig{display:none}.vc.vc-js .vc-fig.on{display:block}.vc.vc-js .vc-fig+.vc-fig{margin-top:0;padding-top:0;border-top:0}.vc.vc-js .vc-fig-label{display:none}
@@ -426,6 +454,10 @@ const VC_STYLE = `<style>
 .vc-history th:first-child{width:26%;overflow-wrap:anywhere}
 .vc-history-cases th:first-child{width:36%}
 .vc-history-cases td{overflow-wrap:anywhere}
+.vc-robot+.vc-robot{margin-top:28px}
+.vc.vc-js .vc-robot{display:none}.vc.vc-js .vc-robot.on{display:block}.vc.vc-js .vc-robot+.vc-robot{margin-top:0}
+.vc-robot table{width:100%;min-width:0;table-layout:fixed}.vc-robot td{overflow-wrap:anywhere;font-size:var(--fs-sm);line-height:1.7}
+.vc-robot th:first-child{width:22%}.vc-robot td[rowspan]{vertical-align:top}.vc-robot th:last-child{width:26%}
 .vc-groups{margin:0;border-top:1px solid var(--line)}.vc-groups div{display:grid;grid-template-columns:160px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
 .vc-groups dt{font-weight:700;font-size:var(--fs-md)}.vc-groups dd{margin:0;font-size:var(--fs-md);line-height:1.75}
 .vc-sources{padding-left:0;list-style:none}.vc-sources li{font-size:var(--fs-sm);line-height:1.7;margin:0 0 10px}.vc-src-no{color:var(--muted);font-family:var(--mono)}
@@ -440,7 +472,7 @@ const VC_STYLE = `<style>
 .vc-detail-pane{min-height:0}
 .vc-groups div{grid-template-columns:1fr;gap:4px}
 }
-@media(max-width:600px){.vc-head h1{font-size:28px}.vc-prices div{grid-template-columns:1fr;gap:2px}.vc-bar-track{height:36px}.vc-seg{font-size:var(--fs-xs)}}
+@media(max-width:600px){.vc-rtabs button{padding:8px 6px}.vc-head h1{font-size:28px}.vc-prices div{grid-template-columns:1fr;gap:2px}.vc-bar-track{height:36px}.vc-seg{font-size:var(--fs-xs)}}
 @media (prefers-reduced-motion:reduce){.vc-drawing .vc-region>*,.vc-seg{transition:none}}
 </style>`;
 
@@ -463,6 +495,7 @@ ${figuresHtml(chain)}
 <div class="vc-detail-pane" aria-live="polite">${chain.parts.map(part => partHtml(part, part.id === start, chain)).join("\n")}</div>
 </div>
 <div class="vc-body">
+${robotsHtml(chain)}
 ${(chain.historyTables || []).map(section => `<section class="vc-history${section.headers.length === 2 ? " vc-history-cases" : ""}">${table(section)}</section>`).join("\n")}
 ${table(chain.costTable)}
 ${table(chain.priceTable)}
