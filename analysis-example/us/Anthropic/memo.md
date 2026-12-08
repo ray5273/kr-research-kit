@@ -65,23 +65,41 @@ AWS, Google Cloud, Microsoft Azure는 기업이 기존 클라우드와 보안 �
 
 ## 모델을 한 번 학습할 때 드는 비용
 
-### Claude 2와 3.5 Sonnet은 추정치가 있다
+### Claude 2와 3세대에서 확인한 학습비
 
 사전학습은 모델을 출시하기 전에 컴퓨팅을 집중적으로 쓰는 단계다. 앤트로픽은 대규모 학습에 수주에서 수개월이 걸릴 수 있고, 학습이 실패하면 다시 실행하는 비용도 든다고 밝혔다. [3]
 
-![Claude 학습 컴퓨팅 비용. Epoch AI는 Claude 2를 490만 달러, 3.5 Sonnet을 2,590만 달러로 추정했다. 3.7 Sonnet은 회사 설명상 수천만 달러 규모이며, 그래프에 실린 후속 모델의 개별 금액은 공개되지 않았다.](assets/claude-training-costs.png)
+![Claude 학습비 공개 범위. Epoch AI는 2023년 달러 가치로 Claude 2를 490만 달러, 3.5 Sonnet을 2,590만 달러로 추정했다. TIME의 Claude 3 인터뷰 범위는 3,000만~3억 달러, 3.7 Sonnet은 회사 설명상 수천만 달러다. Sonnet 5, Opus 5, Fable 5·Mythos 5와 그래프에 실린 후속 모델의 개별 학습비는 미공개다.](assets/claude-training-costs.png)
 
 Epoch AI가 추정한 학습 컴퓨팅 비용은 **Claude 2 약 490만 달러, Claude 3.5 Sonnet 약 2,590만 달러**다. 둘 다 2023년 달러 가치로 표시한 불확실성이 큰 추정치이며, 12월 4일자 데이터에서 금액 추정치가 있는 앤트로픽 모델은 두 개였다. [7]
 
+2024년 5월 TIME 인터뷰에서 다리오 아모데이는 **Claude 3 학습에 3,000만~3억 달러**가 들었다고 말했다. 기사는 Claude 3라는 이름으로만 비용을 전했고, Opus·Sonnet·Haiku별 배분이나 학습 회차는 밝히지 않았다. [11]
+
 다리오 아모데이는 3.5 Sonnet 학습에 수천만 달러가 들었다고 밝혔고, Epoch AI의 추정에도 이 발언이 근거로 쓰였다. 3.7 Sonnet도 회사가 이선 몰릭에게 수천만 달러 규모라고 설명했다. [7] [8] [9]
 
-Opus 4 이후 주요 모델은 SEC 투자설명서와 Epoch AI 데이터에서 개별 학습비를 확인할 수 없었다. 공개된 두 점 사이의 차이로 신모델마다 학습비가 얼마나 늘었는지 계산할 수는 없다. [1] [7]
+### Claude 5 세대의 모델별 학습비
+
+앤트로픽은 2026년 6월 Fable 5·Mythos 5와 Sonnet 5를, 7월 Opus 5를 공개했다. Fable 5와 Mythos 5는 같은 기반 모델을 쓰며, 이들 Claude 5 모델의 개별 학습비는 SEC 투자설명서나 출시 자료에서 확인되지 않았다. [1] [7] [15] [16]
+
+출시 당시 100만 토큰당 API 요금은 입력·출력 순으로 Sonnet 5 **2·10달러**, Opus 5 **5·25달러**, Fable 5·Mythos 5 **10·50달러**였다. 이 요금은 고객이 내는 가격이며, 각 모델을 운영하는 내부 원가는 공개되지 않았다. [16] [17] [18]
+
+11월에 X에서 나온 **Opus 5.5 학습비 100억 달러** 주장은 최초 게시자가 뒤이어 Claude 5.5 계열 전체에 대한 이야기로 정정했다. 비용을 확인할 수 있는 회사 발표나 애널리스트 원문은 공개되지 않았다. [19]
 
 ### 회사 전체 연구개발비는 1년 새 5.35배
 
 2026년 1~9월 연구개발비는 **192.40억 달러**로, 전년 동기의 **35.94억 달러**에서 늘었다. 여기에는 모델 학습과 실험에 쓰는 컴퓨팅 외에 내부 Claude 사용, 인건비, 소프트웨어, 배부 간접비가 들어 있다. [2]
 
+재무제표 주석 2에 따르면 앤트로픽은 모델 개발비를 대체로 발생 시점에 비용으로 인식한다. 주석 14는 회사 전체를 하나의 사업부문으로 보고한다. [2]
+
 모델 한 번의 학습 컴퓨팅비로는 같은 모델의 사전 실험, 후속 학습, 안전성 평가, 실패한 실행까지 포함한 개발 총비용을 알기 어렵다. 최신 모델의 투자 회수 기간을 구하려면 모델별 개발비와 출시 후 수익이 함께 필요하다. [2] [3]
+
+### 회사 전체의 지출 전망과 컴퓨팅 배정
+
+2026년 1월 27일 The Information은 당시 회사가 연간 모델 학습에 **약 120억 달러**, 유료 고객의 추론에 **약 70억 달러**를 지출할 것으로 전망했다고 보도했다. [12]
+
+3월 9일 법원에 제출한 진술서에서 크리슈나 라오 CFO는 당시까지 회사가 **학습과 추론을 합쳐 100억 달러 넘게** 지출했다고 밝혔다. 여러 모델과 운영 기간을 아우르는 누적 지출이다. [13]
+
+11월 19일 블룸버그 인터뷰에서 라오는 상장 당시 컴퓨팅 **용량의 약 75%**를 연구개발에 배정하고 있다고 밝혔다. 여기에는 사전·후속 학습, 안전성 연구와 사내 Claude 사용이 들어간다. [14] [20]
 
 ## 추론 비용과 실제 매출·영업이익률
 
@@ -149,6 +167,8 @@ Opus 4 이후 주요 모델은 SEC 투자설명서와 Epoch AI 데이터에서 �
 
 Epoch AI의 모델별 학습비 추정치와 10월 26일자 S-1의 상반기 비용 주석을 추가했다. 3분기 매출원가와 연구개발비를 누계 차이로 계산하고, 분기별 매출·전체 컴퓨팅비·GAAP 영업이익률을 비교했다.
 
+TIME 인터뷰의 Claude 3 학습비 범위와 Claude 5 세대의 비용 공개 범위를 그래프에 추가했다. 블룸버그 인터뷰, The Information 보도, 법원 진술서의 컴퓨팅 배정과 회사 전체 학습·추론 지출을 본문에 반영했다.
+
 ## Sources
 
 1. [SEC · Anthropic 최종 투자설명서(424B4), 경영진 분석 및 계약상 의무 · 2026-11-19 제출](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm#i9c225587ed91426fa43b31f7895fd360_82)
@@ -161,3 +181,13 @@ Epoch AI의 모델별 학습비 추정치와 10월 26일자 S-1의 상반기 비
 8. [Dario Amodei · On DeepSeek and Export Controls, Claude 3.5 Sonnet 학습비 설명 · 2025-01](https://darioamodei.com/post/on-deepseek-and-export-controls)
 9. [Ethan Mollick · One Useful Thing, Claude 3.7 Sonnet 학습비에 대한 회사 설명 · 2025-02-24](https://www.oneusefulthing.org/p/a-new-generation-of-ais-claude-37)
 10. [SEC · Anthropic 최초 등록신고서(S-1), 상반기 연결재무제표 주석 · 2026-10-26 제출](https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/anthropicpbc-sx1.htm)
+11. [TIME · 다리오 아모데이 인터뷰, Claude 3 학습비 범위 · 2024-05-30](https://time.com/collections/time100-companies-2024/6980000/anthropic-2/)
+12. [The Information · 앤트로픽의 2026년 매출·학습비·유료 고객 추론비 전망 · 2026-01-27](https://www.theinformation.com/briefings/anthropic-increases-2026-revenue-forecast-20-18-billion)
+13. [미국 캘리포니아 북부 연방지방법원 · 크리슈나 라오 CFO 진술서, 4쪽 8항 · 2026-03-09 제출](https://storage.courtlistener.com/recap/gov.uscourts.cand.465515/gov.uscourts.cand.465515.6.5.pdf#page=4)
+14. [Bloomberg Television · 크리슈나 라오 CFO 상장일 인터뷰, R&D 컴퓨팅 배정 · 2026-11-19](https://finance.yahoo.com/video/anthropic-cfo-democratizing-access-company-162201546.html)
+15. [Anthropic · Claude 시스템 카드 목록, Claude 5 세대 출시 자료 · 2026-12-08 확인](https://www.anthropic.com/system-cards)
+16. [Anthropic · Claude Fable 5와 Claude Mythos 5 출시 및 요금 · 2026-06-09](https://www.anthropic.com/news/claude-fable-5-mythos-5)
+17. [Anthropic · Claude Sonnet 5 출시 및 요금 · 2026-06-30](https://www.anthropic.com/news/claude-sonnet-5)
+18. [Anthropic · Claude Opus 5 출시 및 요금 · 2026-07-24](https://www.anthropic.com/news/claude-opus-5)
+19. [FourWeekMBA · Claude 5.5 학습비에 관한 X 게시물과 정정 대조 · 2026-11-11](https://fourweekmba.com/ai-anthropic-said-to-tell-analysts-claude-5-5-cost-over-10b/)
+20. [Bloomberg · 앤트로픽 CFO의 상장일 연구개발 투자 설명 · 2026-11-19](https://bloomberg.com/news/articles/2026-11-19/anthropic-ipo-provides-cash-to-continue-r-d-spending-cfo-says)
