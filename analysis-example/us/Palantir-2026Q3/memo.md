@@ -102,12 +102,12 @@ Q4 컨센서스 매출 2.712B달러는 회사 가이던스 중간값 2.651B달�
 
 ## 출처
 
-[1] Palantir 2026년 3분기 실적 발표, SEC 8-K Exhibit 99.1, 2026-11-02. https://www.sec.gov/Archives/edgar/data/1321655/000132165526000045/a2026q3ex991pressrelease.htm
-[2] Finnhub PLTR 시세: 2026-12-09 종가 188.41 USD, 시총 428.70B USD, PER 116.84배, 52주 범위 106.37~212.94 USD. 컨센서스 EPS 0.534 USD / 매출 2.712B USD.
-[3] perpequities PLTR 재무: 매출 TTM 7.29B USD, 영업이익률 TTM 45.6%, 순이익 TTM 3.67B USD, FCF TTM 4.05B USD, P/E 132.0배, EV/EBITDA 118.9배, P/B 41.9배, FCF 수익률 0.9%, FY2026 EPS 1.69 USD, 포워드 PER 111.8배. Altamira Equity PLTR Q3 2026 정리: EPS 0.44 USD vs 예상 0.41 USD, 매출총이익률 83.43%, 영업이익률 46.89%, FCF 1,197M USD, EV/Sales 55.83배, EV/EBITDA 107.98배, FCF 수익률 0.99%.
-[4] Palantir Q3 2026 실적 정리: EPS 0.44달러, 예상 0.41달러 대비 +7.32%. https://www.perplexity.ai/finance/PLTR/earnings
-[5] SaaStr PLTR Q3 2026 정리: TCV 2.918B USD(+6% YoY), 미국 상업 TCV 1.463B USD(+11% YoY), NRR 165%, 주식보상 비용 319M USD.
-[6] Palantir Q3 2026 실적 분석: 8월 연간 가이던스 8.150~8.158B달러에서 8.530~8.534B달러로 상향. https://beancount.io/blog/2026/11/08/palantir-fy2026-q3-earnings-analysis
+1. [Palantir 2026년 3분기 실적 발표, SEC 8-K Exhibit 99.1, 2026-11-02](https://www.sec.gov/Archives/edgar/data/1321655/000132165526000045/a2026q3ex991pressrelease.htm)
+2. [Finnhub PLTR 시세, 2026-12-09](https://finnhub.io/?q=%22PLTR%22)
+3. [perpequities PLTR 재무 및 Altamira Equity PLTR Q3 2026 정리, 2026-12-09](https://perpequities.com/stocks/pltr-perp/financials)
+4. [Palantir Q3 2026 실적 정리, Perplexity, 2026-11-02 실적 기준](https://www.perplexity.ai/finance/PLTR/earnings)
+5. [SaaStr, 5 Interesting Learnings from Palantir Q3 2026](https://www.saastr.com/5-interesting-learnings-from-palantir-at-9-3-billion-run-rate-96-growth-165-nrr-and-u-s-commercial-passing-government-for-the-first-time/)
+6. [Palantir FY2026 Q3 실적 분석, Beancount, 2026-11-08](https://beancount.io/blog/2026/11/08/palantir-fy2026-q3-earnings-analysis)
 
 ---
 

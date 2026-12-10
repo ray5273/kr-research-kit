@@ -227,10 +227,10 @@
       "notes": "Reviewed Korean paragraph length, section placement, emphasis, financial units, scenario assumptions, and SEC and Epoch references. Chromium at 390px and 1440px confirmed page fit, all three tables, scenario values, light and dark layout, two PNG charts, 80 citations to 22 sources, and both clipboard summary formats. The audit found zero findings across 51 paragraphs with a maximum length of 182 characters."
     },
     "us/palantir-2026-q3": {
-      "hash": "19ddb09742c9813378fb6e437ae64f8a6d20ff78bac548cf36caac0a54dcace9",
+      "hash": "e9a32397d535687f3d9ae342a615a95d518e44f6eef7e8e5687dc4c6bdc786db",
       "reviewedOn": "2026-12-10",
       "mode": "source-and-renderer",
-      "notes": "Reviewed Summary lead (138 visible chars, opens with conclusion), earnings table, valuation table with source/date labels, GAAP vs adjusted FCF distinction, cash/securities total, and source anchors [1]-[6]. One paragraph-rhythm warning at the forward-price paragraph (204 visible chars) kept as one paragraph to keep the calculation and its circularity caveat together. No long paragraphs over 350 chars, no broken bold, no color markers. Static layout checks only; mobile/desktop browser viewport screenshots remain unverified."
+      "notes": "Reviewed Summary lead (138 visible chars, opens with conclusion), earnings table, valuation table with source/date labels, GAAP vs adjusted FCF distinction, cash/securities total, and source anchors [1]-[6]. One paragraph-rhythm warning at the forward-price paragraph (204 visible chars) kept as one paragraph to keep the calculation and its circularity caveat together. No long paragraphs over 350 chars, no broken bold, no color markers. Static layout checks only; mobile/desktop browser viewport screenshots remain unverified. 출처 형식을 `N. [라벨](URL)`로 고쳐 본문 [n] 각주가 출처 링크로 걸리게 했다. Finnhub·perpequities·SaaStr 출처에 URL을 추가했다."
     }
   }
 }
