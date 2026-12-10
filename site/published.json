@@ -1,6 +1,33 @@
 {
   "articles": [
     {
+      "memo": "analysis-example/us/Palantir-2026Q3/memo.md",
+      "slug": "us/palantir-2026-q3",
+      "company": "팔란티어",
+      "ticker": "PLTR",
+      "exchange": "NASDAQ",
+      "market": "us",
+      "articleType": "earnings-review",
+      "period": "2026-Q3",
+      "companyId": "us/pltr",
+      "headline": "팔란티어 3분기: 미국 상업 매출이 정부 매출을 처음 넘어섰다",
+      "issue": "미국 상업 매출의 정부 매출 추월과 높은 밸류에이션",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "sectors": [
+        "AI"
+      ],
+      "coverSector": "artificial-intelligence",
+      "tags": [
+        "팔란티어",
+        "Palantir",
+        "PLTR",
+        "2026년 3분기",
+        "미국 상업 매출",
+        "AI"
+      ]
+    },
+    {
       "memo": "analysis-example/us/Anthropic/memo.md",
       "slug": "us/anthropic-revenue-costs",
       "company": "앤트로픽",
