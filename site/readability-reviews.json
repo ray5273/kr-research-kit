@@ -231,6 +231,12 @@
       "reviewedOn": "2026-12-10",
       "mode": "source-and-renderer",
       "notes": "Reviewed Summary lead (138 visible chars, opens with conclusion), earnings table, valuation table with source/date labels, GAAP vs adjusted FCF distinction, cash/securities total, and source anchors [1]-[6]. One paragraph-rhythm warning at the forward-price paragraph (204 visible chars) kept as one paragraph to keep the calculation and its circularity caveat together. No long paragraphs over 350 chars, no broken bold, no color markers. Static layout checks only; mobile/desktop browser viewport screenshots remain unverified. 출처 형식을 `N. [라벨](URL)`로 고쳐 본문 [n] 각주가 출처 링크로 걸리게 했다. Finnhub·perpequities·SaaStr 출처에 URL을 추가했다."
+    },
+    "us/broadcom-2026-q4": {
+      "hash": "54bc3560fd476b91ed216916e661bb595a789ea800ff478ad0a2524d936407dc",
+      "reviewedOn": "2026-12-11",
+      "mode": "source-and-renderer",
+      "notes": "Reviewed Summary lead (159 visible chars, opens with conclusion), earnings table, quarterly trend table, valuation table with source/date labels, GAAP vs Non-GAAP adjustment detail, cash/debt/working-capital figures, and source anchors [1]-[11] (41 body markers, all with URLs). Non-GAAP operating margin corrected to 66.4% (66.4494%, not 66.5% double rounding). No long paragraphs over 350 chars, no broken bold, no color markers. Static layout checks only; mobile/desktop browser viewport screenshots remain unverified."
     }
   }
 }

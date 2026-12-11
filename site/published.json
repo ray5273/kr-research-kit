@@ -1,6 +1,33 @@
 {
   "articles": [
     {
+      "articleType": "earnings-review",
+      "company": "브로드컴",
+      "companyId": "us/avgo",
+      "coverSector": "artificial-intelligence",
+      "dateModified": "2026-12-11",
+      "datePublished": "2026-12-11",
+      "exchange": "NASDAQ",
+      "headline": "브로드컴 4분기: AI 반도체가 매출의 63%를 차지했다",
+      "issue": "AI 매출의 급증과 마진 희석·고객 집중 점검",
+      "market": "us",
+      "memo": "analysis-example/us/Broadcom-2026Q4/memo.md",
+      "period": "2026-Q4",
+      "sectors": [
+        "AI"
+      ],
+      "slug": "us/broadcom-2026-q4",
+      "tags": [
+        "브로드컴",
+        "Broadcom",
+        "AVGO",
+        "2026년 4분기",
+        "AI 반도체",
+        "FY2026"
+      ],
+      "ticker": "AVGO"
+    },
+    {
       "memo": "analysis-example/us/Palantir-2026Q3/memo.md",
       "slug": "us/palantir-2026-q3",
       "company": "팔란티어",
