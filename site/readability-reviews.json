@@ -237,6 +237,12 @@
       "reviewedOn": "2026-12-11",
       "mode": "source-and-renderer",
       "notes": "Reviewed Summary lead (159 visible chars, opens with conclusion), earnings table, quarterly trend table, valuation table with source/date labels, GAAP vs Non-GAAP adjustment detail, cash/debt/working-capital figures, and source anchors [1]-[11] (41 body markers, all with URLs). Non-GAAP operating margin corrected to 66.4% (66.4494%, not 66.5% double rounding). No long paragraphs over 350 chars, no broken bold, no color markers. Static layout checks only; mobile/desktop browser viewport screenshots remain unverified."
+    },
+    "sector/stablecoin-bitcoin-2026-review": {
+      "hash": "096b232e2245c9d2b6f334f109438d396d8e4fac114c08c802a2c4710ef04ea2",
+      "reviewedOn": "2026-12-31",
+      "mode": "browser",
+      "notes": "390px와 1440px 화면에서 표, 차트, 줄바꿈, 출처 번호를 확인했다. 문장 중간 출처를 번호만 보이게 바꾸고 긴 문단 두 곳을 나눴다. 남은 경고는 3문장 문단으로 뜻이 이어져 유지한다. 라이트 모드만 확인했다."
     }
   }
 }

@@ -170,6 +170,31 @@
       ]
     },
     {
+      "memo": "analysis-example/global-sector/stablecoin-bitcoin-2026/memo.md",
+      "slug": "sector/stablecoin-bitcoin-2026-review",
+      "company": "스테이블코인·비트코인",
+      "market": "sector",
+      "headline": "스테이블코인·비트코인 1년 점검: 쓰임은 늘었는데 주가는 왜 내렸나",
+      "summary": "스테이블코인의 쓰임은 늘었지만 USDC 잔액이 멈췄고, 서클과 코인베이스 주가는 비트코인을 따라 내렸다.",
+      "issue": "쓰임은 늘었는데 서클 주가는 왜 내렸나",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "sectors": [
+        "가상자산·핀테크"
+      ],
+      "coverSector": "crypto-fintech",
+      "tags": [
+        "스테이블코인",
+        "비트코인",
+        "USDC",
+        "서클",
+        "코인베이스",
+        "GENIUS Act",
+        "CLARITY Act",
+        "양자내성암호"
+      ]
+    },
+    {
       "memo": "analysis-example/global-sector/clarity-act/memo.md",
       "slug": "sector/clarity-act-2026-11-05",
       "company": "CLARITY Act",
