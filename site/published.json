@@ -7,6 +7,60 @@
       "dateModified": "2027-01-01",
       "datePublished": "2027-01-01",
       "exchange": "NYSE",
+      "headline": "유니티 분석: 돈은 광고가 벌고, 엔진은 PC 신작에서 밀린다",
+      "issue": "매출·영업이익 출처, 엔진 점유율과 밸류에이션",
+      "market": "us",
+      "memo": "analysis-example/us/Unity-Valuation/memo.md",
+      "quote": [
+        {
+          "label": "주가",
+          "value": "52.75",
+          "unit": "달러"
+        },
+        {
+          "label": "기준 가치",
+          "value": "48~60",
+          "unit": "달러"
+        },
+        {
+          "label": "3분기 매출",
+          "value": "+32",
+          "unit": "%",
+          "tone": "up"
+        },
+        {
+          "label": "2027년 예상 P/E",
+          "value": "20.1",
+          "unit": "배"
+        }
+      ],
+      "sectors": [
+        "게임",
+        "AI"
+      ],
+      "slug": "us/unity-valuation-engine-share",
+      "stance": "중립",
+      "summary": "유니티 이익 증가는 광고가 이끌었다. 엔진은 모바일 상위 게임의 약 70%를 지켰지만 PC 신작에서는 고도에 밀리고 있으며, 주가는 적정 수준으로 본다.",
+      "tags": [
+        "유니티",
+        "Unity",
+        "U",
+        "게임 엔진 점유율",
+        "고도",
+        "언리얼 엔진",
+        "Unity Vector",
+        "밸류에이션",
+        "앱러빈"
+      ],
+      "ticker": "U"
+    },
+    {
+      "company": "유니티",
+      "companyId": "us/u",
+      "coverSector": "games",
+      "dateModified": "2027-01-01",
+      "datePublished": "2027-01-01",
+      "exchange": "NYSE",
       "headline": "유니티 벡터란? 돈 쓸 이용자를 찾아내는 게임 광고 AI",
       "issue": "유니티 벡터(Vector)란? 작동 방식과 성장",
       "market": "us",
